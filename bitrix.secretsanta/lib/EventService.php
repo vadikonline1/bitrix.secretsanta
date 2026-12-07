@@ -611,12 +611,16 @@ class EventService
             }
         }
 
+        $filter = [
+            '=EVENT_ID' => $eventId,
+            '=PARTICIPATES' => 'Y',
+        ];
+        if (! $force) {
+            $filter['=EVENT_NOTIFIED'] = 'N';
+        }
+
         $rows = ParticipantTable::getList([
-            'filter' => [
-                '=EVENT_ID' => $eventId,
-                '=PARTICIPATES' => 'Y',
-                '=EVENT_NOTIFIED' => 'N',
-            ],
+            'filter' => $filter,
             'order' => ['ID' => 'ASC'],
         ])->fetchAll();
 

@@ -21,7 +21,16 @@ class Schema
     public static function migrate(): array
     {
         if (Settings::get('SCHEMA_VERSION', '') === self::VERSION) {
-            return [];
+            try {
+                $connection = Application::getConnection();
+                $connection->query('SELECT 1 FROM b_bitrix_secretsanta_event LIMIT 1');
+                $connection->query('SELECT 1 FROM b_bitrix_secretsanta_participant LIMIT 1');
+                $connection->query('SELECT 1 FROM b_bitrix_secretsanta_assignment LIMIT 1');
+
+                return [];
+            } catch (\Throwable $exception) {
+                // A table was removed manually: recreate the missing structures below.
+            }
         }
 
         $report = [];

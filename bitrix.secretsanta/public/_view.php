@@ -1,5 +1,8 @@
 <?php
 
+use Bitrix\Secretsanta\EventService;
+use Bitrix\Secretsanta\Notifier;
+
 $result = $result ?? [];
 $event = $result['EVENT'] ?? null;
 $state = (string) ($result['STATE'] ?? 'none');
