@@ -19,7 +19,7 @@ $currentNo = $participant && (string) $participant['PARTICIPATES'] === 'N';
 $eventDate = $event ? EventService::dateString($event['EVENT_DATE'] ?? '') : '';
 $eventDetails = $event ? trim((string) ($event['EVENT_DETAILS'] ?? '')) : '';
 $description = $event ? trim((string) ($event['DESCRIPTION'] ?? '')) : '';
-$year = $event ? (int) $event['YEAR'] : 0;
+$year = $event ? (int) $event['EVENT_YEAR'] : 0;
 ?>
 <div class="ssp">
     <div class="ssp-hero">

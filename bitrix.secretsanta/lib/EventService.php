@@ -290,7 +290,7 @@ class EventService
 
         $assignment = $connection->query(
             'SELECT COUNT(*) AS ASSIGNED,'
-            ." SUM(CASE WHEN NOTIFIED = 'Y' THEN 1 ELSE 0 END) AS NOTIFIED"
+            ." SUM(CASE WHEN NOTIFIED = 'Y' THEN 1 ELSE 0 END) AS NOTIFIED_COUNT"
             .' FROM b_bitrix_secretsanta_assignment WHERE EVENT_ID = '.$eventId
         )->fetch();
 
@@ -299,7 +299,7 @@ class EventService
             'yes' => (int) ($row['YES_COUNT'] ?? 0),
             'no' => (int) ($row['NO_COUNT'] ?? 0),
             'assigned' => (int) ($assignment['ASSIGNED'] ?? 0),
-            'notified' => (int) ($assignment['NOTIFIED'] ?? 0),
+            'notified' => (int) ($assignment['NOTIFIED_COUNT'] ?? 0),
         ];
     }
 
