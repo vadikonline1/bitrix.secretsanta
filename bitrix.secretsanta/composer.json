@@ -1,0 +1,9 @@
+{
+    "name": "vadikonline1/bitrix.secretsanta",
+    "description": "Secret Santa - Bitrix24 on-prem module",
+    "type": "bitrix-module",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    }
+}

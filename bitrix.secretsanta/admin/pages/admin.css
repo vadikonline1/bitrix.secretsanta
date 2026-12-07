@@ -1,0 +1,50 @@
+.ssa-wrap{max-width:1180px;margin:0 auto;padding:8px 0 28px;font-size:13px;color:#1f2937}
+.ssa-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.ssa-tabs a{display:inline-block;padding:8px 14px;border:1px solid #d7dde8;border-radius:8px;background:#fff;color:#334155;text-decoration:none;font-weight:600}
+.ssa-tabs a:hover{background:#f5f8ff;color:#1d4ed8}
+.ssa-tabs a.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.ssa-yearbar{margin:0 0 16px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px}
+.ssa-yearbar form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ssa-yearbar input[type=number]{width:100px}
+.ssa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.ssa-stat{padding:14px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.ssa-stat .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:700}
+.ssa-stat .val{font-size:24px;line-height:1.2;font-weight:800;margin:4px 0 2px;color:#0f172a}
+.ssa-stat.good .val{color:#047857}
+.ssa-stat.bad .val{color:#b91c1c}
+.ssa-muted{color:#64748b}
+.ssa-card{margin:0 0 16px;padding:18px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.ssa-card h2{margin:0 0 14px;font-size:16px;color:#0f172a}
+.ssa-form .ssa-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ssa-form .field{display:flex;flex-direction:column;gap:4px;min-width:180px;margin-bottom:10px}
+.ssa-form .field.grow{flex:1;min-width:280px}
+.ssa-form label{font-weight:700;color:#334155;font-size:12px}
+.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form textarea{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;color:#0f172a;background:#fff}
+.ssa-form textarea{resize:vertical}
+.ssa-hint{color:#64748b;font-size:12px;line-height:1.4;margin-top:3px}
+.ssa-form-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ssa-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.ssa-actions form{margin:0}
+.ssa-btn{display:inline-block;padding:8px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2937;font-weight:700;cursor:pointer;text-decoration:none}
+.ssa-btn:hover{background:#f8fafc}
+.ssa-btn.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.ssa-btn.primary:hover{background:#1e40af}
+.ssa-btn.danger{background:#fff;border-color:#fca5a5;color:#b91c1c}
+.ssa-btn.danger:hover{background:#fef2f2}
+.ssa-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.ssa-badge.open{background:#dcfce7;color:#047857}
+.ssa-badge.upcoming{background:#e0f2fe;color:#0369a1}
+.ssa-badge.closed{background:#fef3c7;color:#92400e}
+.ssa-badge.drawn{background:#ede9fe;color:#6d28d9}
+.ssa-badge.insufficient{background:#fee2e2;color:#b91c1c}
+.ssa-badge.cancelled{background:#e2e8f0;color:#475569}
+.ssa-table{width:100%;border-collapse:collapse}
+.ssa-table th,.ssa-table td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+.ssa-table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#64748b;background:#f8fafc}
+.ssa-table tr:hover td{background:#fbfdff}
+.ssa-empty{padding:18px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;background:#f8fafc}
+.ssa-empty-event{border-color:#bfdbfe;background:#eff6ff}
+.ssa-diagnostics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-bottom:12px}
+.ssa-pre{margin:8px 0 0;padding:10px 12px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-size:11px;line-height:1.5;max-height:180px;overflow:auto;white-space:pre-wrap}
+@media (max-width:900px){.ssa-grid,.ssa-diagnostics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.ssa-grid,.ssa-diagnostics{grid-template-columns:1fr}}
