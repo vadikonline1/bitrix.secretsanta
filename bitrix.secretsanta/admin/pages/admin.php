@@ -93,6 +93,9 @@ $ssaAdminCss = <<<'SSA_CSS'
 .ssa-form-section:first-of-type{margin-top:0;padding-top:0;border-top:0}
 .ssa-form-section h3{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;font-weight:900}
 .ssa-form .ssa-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.ssa-form .ssa-row-general{display:grid;grid-template-columns:140px minmax(260px,1fr) 200px;gap:14px;align-items:start}
+.ssa-form .ssa-row-general .field,.ssa-form .ssa-row-period .field{min-width:0;margin-bottom:0}
+.ssa-form .ssa-row-period{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .ssa-form .field{display:flex;flex-direction:column;gap:5px;min-width:180px;margin-bottom:11px}
 .ssa-form .field.grow{flex:1;min-width:280px}
 .ssa-form label{font-weight:800;color:#334155;font-size:11px;letter-spacing:.01em}
@@ -163,6 +166,7 @@ $ssaAdminCss = <<<'SSA_CSS'
   .ssa-card{padding:17px}
   .ssa-card-header{gap:10px}
   .ssa-form .field,.ssa-form .field.grow{min-width:100%}
+  .ssa-form .ssa-row-general,.ssa-form .ssa-row-period{grid-template-columns:1fr}
   .ssa-diagnostics{grid-template-columns:1fr 1fr}
   .ssa-pagination{align-items:flex-start}
   .ssa-participants-table{min-width:0}
@@ -519,12 +523,12 @@ if ($notice !== '') {
             <input type="hidden" name="EVENT_ID" value="<?= $event ? (int) $event['ID'] : 0 ?>">
 
             <div class="ssa-form-section"><h3>Informații generale</h3></div>
-            <div class="ssa-row">
+            <div class="ssa-row ssa-row-general">
                 <div class="field">
                     <label>Anul</label>
                     <input type="number" name="YEAR" min="2000" max="2100" value="<?= (int) ($event['EVENT_YEAR'] ?? $defaults['YEAR']) ?>" required>
                 </div>
-                <div class="field grow">
+                <div class="field">
                     <label>Titlul evenimentului</label>
                     <input type="text" name="TITLE" value="<?= ssa_h($event['TITLE'] ?? $defaults['TITLE']) ?>" required>
                 </div>
@@ -541,7 +545,7 @@ if ($notice !== '') {
             </div>
 
             <div class="ssa-form-section"><h3>Perioada de înscriere</h3></div>
-            <div class="ssa-row">
+            <div class="ssa-row ssa-row-period">
                 <div class="field">
                     <label>Începutul înscrierii</label>
                     <input type="date" name="REG_START" value="<?= ssa_h($event ? EventService::dateString($event['REG_START']) : $defaults['REG_START']) ?>" required>

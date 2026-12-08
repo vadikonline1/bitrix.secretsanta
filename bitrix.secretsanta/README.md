@@ -7,7 +7,7 @@ pagina publică de vot, repartizare automată în perechi și notificări pe por
 - **Class:** `bitrix_secretsanta` (`install/index.php`)
 - **Namespace:** `Bitrix\Secretsanta`
 - **Tables:** `b_bitrix_secretsanta_*`
-- **Version:** 1.2.2
+- **Version:** 1.2.3
 - **Admin:** **Servicii → Secret Santa** (doar **Setări** și **Participanți**)
 - **Public:** `/secretsanta/`
 
