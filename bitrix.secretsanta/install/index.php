@@ -10,7 +10,7 @@ class bitrix_secretsanta extends CModule
     public $MODULE_VERSION;
     public $MODULE_VERSION_DATE;
     public $MODULE_NAME = 'Secret Santa';
-    public $MODULE_DESCRIPTION = 'Secret Santa: înscriere publică, extragere automată și notificări.';
+    public $MODULE_DESCRIPTION = 'Secret Santa: vot public, repartizare automată în perechi și notificări.';
     public $PARTNER_NAME = 'vadikonline1';
     public $PARTNER_URI = 'https://github.com/vadikonline1/bitrix.secretsanta/';
 

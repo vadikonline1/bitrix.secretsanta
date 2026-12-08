@@ -15,7 +15,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                 <li>Adăugați în meniul public un link către <b>/secretsanta/</b>.</li>
                 <li>Anunțați utilizatorii că se pot înscrie din pagina publică.</li>
             </ol>
-            Extragerea se face automat la finalul perioadei de înscriere, iar notificările sunt trimise prin portal.
+            După Sfârșitul înscrierii votarea publică se oprește. În ziua următoare, dacă numărul participanților este par,
+            sistemul face repartizarea în perechi și trimite notificările prin portal. Administratorul poate corecta voturile
+            din tabul <b>Participanți</b>.
         </div>
     </div>
 </div>

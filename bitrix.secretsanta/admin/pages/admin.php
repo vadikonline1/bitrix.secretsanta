@@ -1,5 +1,6 @@
 <?php
 
+use Bitrix\Main\Application;
 use Bitrix\Main\Loader;
 use Bitrix\Secretsanta\EventService;
 use Bitrix\Secretsanta\Notifier;
@@ -60,7 +61,7 @@ function ssa_datetime(?string $value): string
     return $timestamp === false ? $value : date('d.m.Y H:i', $timestamp);
 }
 
-$allowedTabs = ['event', 'participants', 'assignments'];
+$allowedTabs = ['event', 'participants'];
 $tab = (string) ($_GET['tab'] ?? 'event');
 if (! in_array($tab, $allowedTabs, true)) {
     $tab = 'event';
@@ -115,16 +116,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! empty($_POST['ss_action'])) {
 
             case 'reset_draw':
                 $eventId = (int) ($_POST['EVENT_ID'] ?? 0);
-                $result = EventService::resetDraw($eventId, true);
+                $result = EventService::resetDraw($eventId);
                 ssa_redirect('event', $year, $result['ok'] ? 'ok' : 'error', $result['message']);
+                break;
+
+            case 'set_participant':
+                $eventId = (int) ($_POST['EVENT_ID'] ?? 0);
+                $participantUserId = (int) ($_POST['USER_ID'] ?? 0);
+                $choice = is_string($_POST['PARTICIPATES'] ?? '') ? (string) $_POST['PARTICIPATES'] : 'Y';
+                $result = EventService::adminSetParticipant($eventId, $participantUserId, $choice);
+                ssa_redirect('participants', $year, $result['ok'] ? 'ok' : 'error', $result['message']);
                 break;
 
             case 'notify_assignments':
                 $eventId = (int) ($_POST['EVENT_ID'] ?? 0);
                 $sent = EventService::notifyAssignments($eventId);
                 $message = $sent > 0
-                    ? 'Au fost trimise '.$sent.' notificări de extragere.'
-                    : 'Nu existau notificări de extragere în așteptare (sau notificările sunt dezactivate).';
+                    ? 'Au fost trimise '.$sent.' notificări de repartizare.'
+                    : 'Nu existau notificări de repartizare în așteptare (sau notificările sunt dezactivate).';
                 ssa_redirect('event', $year, 'ok', $message);
                 break;
 
@@ -157,10 +166,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! empty($_POST['ss_action'])) {
     }
 }
 
-$event = EventService::forYear($year);
+$event = null;
+$counts = ['total' => 0, 'yes' => 0, 'no' => 0, 'assigned' => 0, 'notified' => 0];
+
+try {
+    $event = EventService::forYear($year);
+    if ($event) {
+        $counts = EventService::counts((int) $event['ID']);
+    }
+} catch (\Throwable $exception) {
+    $error = 'Datele modulului nu au putut fi încărcate: '.$exception->getMessage();
+}
+
 $defaults = EventService::defaultsForYear($year);
 $state = $event ? EventService::state($event) : 'none';
-$counts = $event ? EventService::counts((int) $event['ID']) : ['total' => 0, 'yes' => 0, 'no' => 0, 'assigned' => 0, 'notified' => 0];
 
 $years = [];
 try {
@@ -183,10 +202,8 @@ if ($notice !== '') {
 <style><?= $ssaAdminCss ?></style>
 <div class="ssa-wrap">
     <div class="ssa-tabs">
-        <a href="<?= ssa_h(ssa_url('event', $year)) ?>" class="<?= $tab === 'event' ? 'active' : '' ?>">Eveniment</a>
+        <a href="<?= ssa_h(ssa_url('event', $year)) ?>" class="<?= $tab === 'event' ? 'active' : '' ?>">Setări</a>
         <a href="<?= ssa_h(ssa_url('participants', $year)) ?>" class="<?= $tab === 'participants' ? 'active' : '' ?>">Participanți</a>
-        <a href="<?= ssa_h(ssa_url('assignments', $year)) ?>" class="<?= $tab === 'assignments' ? 'active' : '' ?>">Extrageri</a>
-        <a href="/bitrix/admin/settings.php?mid=<?= ssa_h(Settings::MODULE_ID) ?>&lang=<?= ssa_h(LANGUAGE_ID) ?>">Setări module</a>
     </div>
 
     <div class="ssa-yearbar">
@@ -225,7 +242,7 @@ if ($notice !== '') {
                 <div class="ssa-muted"><?= (int) $counts['no'] ?> au refuzat · <?= (int) $counts['total'] ?> răspunsuri</div>
             </div>
             <div class="ssa-stat">
-                <div class="lbl">Extrageri</div>
+                <div class="lbl">Repartizare</div>
                 <div class="val"><?= (int) $counts['assigned'] ?></div>
                 <div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div>
             </div>
@@ -261,7 +278,7 @@ if ($notice !== '') {
 
             <div class="field">
                 <label>Descrierea evenimentului</label>
-                <textarea name="DESCRIPTION" rows="4" placeholder="Textul afișat pe pagina publică și în notificarea de extragere."><?= ssa_h($event['DESCRIPTION'] ?? $defaults['DESCRIPTION']) ?></textarea>
+                <textarea name="DESCRIPTION" rows="4" placeholder="Textul afișat pe pagina publică și în notificarea de repartizare."><?= ssa_h($event['DESCRIPTION'] ?? $defaults['DESCRIPTION']) ?></textarea>
             </div>
 
             <div class="ssa-row">
@@ -304,21 +321,23 @@ if ($notice !== '') {
 
     <?php if ($event): ?>
         <div class="ssa-card">
-            <h2>Acțiuni extragere</h2>
+            <h2>Repartizare</h2>
             <div class="ssa-actions">
-                <form method="post" onsubmit="return confirm('Finalizezi extragerea acum? Dacă există deja o extragere, aceasta va fi înlocuită și notificările vor fi retrimise.');">
+                <form method="post" onsubmit="return confirm('Finalizezi repartizarea acum? Numărul participanților trebuie să fie par. Dacă există deja o repartizare, aceasta va fi înlocuită și notificările vor fi retrimise.');">
                     <?= bitrix_sessid_post() ?>
                     <input type="hidden" name="ss_action" value="finalize">
                     <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                    <button class="ssa-btn primary" type="submit">Finalizează extragerea acum</button>
+                    <button class="ssa-btn primary" type="submit">Finalizează repartizarea acum</button>
                 </form>
 
-                <form method="post" onsubmit="return confirm('Ștergi extragerea și redeschizi înscrierea? Notificările deja trimise nu pot fi retrase.');">
-                    <?= bitrix_sessid_post() ?>
-                    <input type="hidden" name="ss_action" value="reset_draw">
-                    <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                    <button class="ssa-btn danger" type="submit">Șterge extragerea și redeschide</button>
-                </form>
+                <?php if ((int) $counts['assigned'] > 0): ?>
+                    <form method="post" onsubmit="return confirm('Ștergi repartizarea? Voturile pot fi corectate în tabul Participanți, apoi repartizarea se poate face din nou. Notificările deja trimise nu pot fi retrase.');">
+                        <?= bitrix_sessid_post() ?>
+                        <input type="hidden" name="ss_action" value="reset_draw">
+                        <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
+                        <button class="ssa-btn danger" type="submit">Șterge repartizarea (pentru corecturi)</button>
+                    </form>
+                <?php endif; ?>
 
                 <form method="post">
                     <?= bitrix_sessid_post() ?>
@@ -341,7 +360,9 @@ if ($notice !== '') {
                 </form>
             </div>
             <div class="ssa-hint">
-                Extragerea automată rulează la fiecare 15 minute după ora limită. Notificarea zilei evenimentului se trimite pe data evenimentului, la ora <?= ssa_h(Settings::eventNotifyTime()) ?>.
+                Repartizarea se face automat (dacă este activată) în ziua următoare după <b>Sfârșitul înscrierii</b>,
+                dacă numărul participanților este par. Agentul rulează la fiecare 15 minute.
+                Notificarea zilei evenimentului se trimite pe data evenimentului, la ora <?= ssa_h(Settings::eventNotifyTime()) ?>.
             </div>
         </div>
 
@@ -352,9 +373,9 @@ if ($notice !== '') {
                 <div>im: <b><?= Loader::includeModule('im') ? 'da' : 'nu' ?></b></div>
                 <div>pull: <b><?= Loader::includeModule('pull') ? 'da' : 'nu' ?></b></div>
                 <div>notificări: <b><?= Settings::notificationsEnabled() ? 'activate' : 'dezactivate' ?></b></div>
-                <div>extragere automată: <b><?= Settings::autoDraw() ? 'da' : 'nu' ?></b></div>
+                <div>repartizare automată: <b><?= Settings::autoDraw() ? 'da' : 'nu' ?></b></div>
                 <div>agent: <b>la fiecare 15 minute</b></div>
-                <div>extrageri notificate: <b><?= (int) $counts['notified'] ?>/<?= (int) $counts['assigned'] ?></b></div>
+                <div>notificări de repartizare: <b><?= (int) $counts['notified'] ?>/<?= (int) $counts['assigned'] ?></b></div>
             </div>
             <pre class="ssa-pre"><?= ssa_h(implode("\n", $diagnostics['report'])) ?></pre>
             <?php if (Notifier::lastLog() !== ''): ?>
@@ -368,14 +389,73 @@ if ($notice !== '') {
         <div class="ssa-stat"><div class="lbl">Răspunsuri</div><div class="val"><?= (int) $counts['total'] ?></div></div>
         <div class="ssa-stat good"><div class="lbl">Participă</div><div class="val"><?= (int) $counts['yes'] ?></div></div>
         <div class="ssa-stat bad"><div class="lbl">Nu participă</div><div class="val"><?= (int) $counts['no'] ?></div></div>
-        <div class="ssa-stat"><div class="lbl">Extrageri</div><div class="val"><?= (int) $counts['assigned'] ?></div><div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div></div>
+        <div class="ssa-stat"><div class="lbl">Repartizare</div><div class="val"><?= (int) $counts['assigned'] ?></div><div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div></div>
     </div>
 
     <div class="ssa-card">
-        <h2>Răspunsurile utilizatorilor — <?= (int) $year ?></h2>
+        <h2>Participanți — <?= (int) $year ?></h2>
         <?php if (! $event): ?>
             <div class="ssa-empty">Nu există eveniment pentru acest an.</div>
         <?php else: ?>
+            <?php $isDrawn = (string) $event['STATUS'] === EventService::STATUS_DRAWN; ?>
+            <?php if ($isDrawn): ?>
+                <div class="ssa-alert">
+                    Repartizarea este deja făcută. Pentru a modifica voturile, ștergeți repartizarea din tabul
+                    <b>Setări</b>, corectați aici, apoi finalizați din nou.
+                </div>
+            <?php else: ?>
+                <?php if (in_array((string) $event['STATUS'], [EventService::STATUS_ODD, EventService::STATUS_INSUFFICIENT, EventService::STATUS_HOLD], true)): ?>
+                    <div class="ssa-alert">
+                        După ce corectați voturile, deschideți tabul <b>Setări</b> și apăsați
+                        <b>Finalizează repartizarea acum</b>.
+                    </div>
+                <?php endif; ?>
+                <?php
+                $allUsers = [];
+                try {
+                    $allUsers = Application::getConnection()->query(
+                        "SELECT ID, NAME, LAST_NAME, EMAIL, LOGIN FROM b_user WHERE ACTIVE = 'Y' ORDER BY LAST_NAME ASC, NAME ASC LIMIT 1000"
+                    )->fetchAll() ?: [];
+                } catch (\Throwable $exception) {
+                    $allUsers = [];
+                }
+                ?>
+                <?php if ($allUsers !== []): ?>
+                    <form method="post" class="ssa-add-participant">
+                        <?= bitrix_sessid_post() ?>
+                        <input type="hidden" name="ss_action" value="set_participant">
+                        <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
+                        <div class="ssa-row">
+                            <div class="field grow">
+                                <label>Adaugă sau modifică un utilizator</label>
+                                <select name="USER_ID" required>
+                                    <option value="">Alege utilizatorul...</option>
+                                    <?php foreach ($allUsers as $portalUser): ?>
+                                        <?php
+                                        $portalName = trim((string) ($portalUser['LAST_NAME'] ?? '').' '.(string) ($portalUser['NAME'] ?? ''));
+                                        if ($portalName === '') {
+                                            $portalName = (string) ($portalUser['LOGIN'] ?? ('#'.(int) $portalUser['ID']));
+                                        }
+                                        ?>
+                                        <option value="<?= (int) $portalUser['ID'] ?>"><?= ssa_h($portalName) ?><?= ! empty($portalUser['EMAIL']) ? ' — '.ssa_h((string) $portalUser['EMAIL']) : '' ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Vot</label>
+                                <select name="PARTICIPATES">
+                                    <option value="Y">Participă</option>
+                                    <option value="N">Nu participă</option>
+                                </select>
+                            </div>
+                            <div class="field" style="justify-content:flex-end;">
+                                <button class="ssa-btn primary" type="submit">Salvează votul</button>
+                            </div>
+                        </div>
+                    </form>
+                <?php endif; ?>
+            <?php endif; ?>
+
             <?php $participants = EventService::participants((int) $event['ID']); ?>
             <?php if ($participants === []): ?>
                 <div class="ssa-empty">Niciun utilizator nu a răspuns încă.</div>
@@ -385,7 +465,7 @@ if ($notice !== '') {
                     <tr>
                         <th>Utilizator</th>
                         <th>Email</th>
-                        <th>Răspuns</th>
+                        <th>Vot</th>
                         <th>Actualizat</th>
                         <th>Notificare eveniment</th>
                     </tr>
@@ -397,52 +477,28 @@ if ($notice !== '') {
                             <td><?= ssa_h(Notifier::userName($user)) ?> <span class="ssa-muted">#<?= (int) $participant['USER_ID'] ?></span></td>
                             <td><?= ssa_h((string) ($user['EMAIL'] ?? '')) ?></td>
                             <td>
-                                <?php if ((string) $participant['PARTICIPATES'] === 'Y'): ?>
-                                    <span class="ssa-badge open">Participă</span>
+                                <?php if ($isDrawn): ?>
+                                    <?php if ((string) $participant['PARTICIPATES'] === 'Y'): ?>
+                                        <span class="ssa-badge open">Participă</span>
+                                    <?php else: ?>
+                                        <span class="ssa-badge insufficient">Nu participă</span>
+                                    <?php endif; ?>
                                 <?php else: ?>
-                                    <span class="ssa-badge insufficient">Nu participă</span>
+                                    <form method="post" class="ssa-inline-form">
+                                        <?= bitrix_sessid_post() ?>
+                                        <input type="hidden" name="ss_action" value="set_participant">
+                                        <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
+                                        <input type="hidden" name="USER_ID" value="<?= (int) $participant['USER_ID'] ?>">
+                                        <select name="PARTICIPATES">
+                                            <option value="Y" <?= (string) $participant['PARTICIPATES'] === 'Y' ? 'selected' : '' ?>>Participă</option>
+                                            <option value="N" <?= (string) $participant['PARTICIPATES'] === 'N' ? 'selected' : '' ?>>Nu participă</option>
+                                        </select>
+                                        <button class="ssa-btn sm" type="submit">Salvează</button>
+                                    </form>
                                 <?php endif; ?>
                             </td>
                             <td><?= ssa_h(ssa_datetime((string) $participant['UPDATED_AT'])) ?></td>
                             <td><?= (string) $participant['EVENT_NOTIFIED'] === 'Y' ? 'trimisă' : '—' ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            <?php endif; ?>
-        <?php endif; ?>
-    </div>
-
-<?php else: ?>
-    <div class="ssa-card">
-        <h2>Extrageri — <?= (int) $year ?></h2>
-        <?php if (! $event): ?>
-            <div class="ssa-empty">Nu există eveniment pentru acest an.</div>
-        <?php else: ?>
-            <?php $assignments = EventService::assignments((int) $event['ID']); ?>
-            <?php if ($assignments === []): ?>
-                <div class="ssa-empty">Nu există extrageri. Extragerea se face automat la finalul înscrierii sau manual din tabul Eveniment.</div>
-            <?php else: ?>
-                <table class="ssa-table">
-                    <thead>
-                    <tr>
-                        <th>Oferă cadou</th>
-                        <th>Primește cadou</th>
-                        <th>Notificare</th>
-                        <th>Trimisă la</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($assignments as $assignment): ?>
-                        <?php
-                        $giver = Notifier::user((int) $assignment['GIVER_USER_ID']);
-                        $receiver = Notifier::user((int) $assignment['RECEIVER_USER_ID']);
-                        ?>
-                        <tr>
-                            <td><?= ssa_h(Notifier::userName($giver)) ?> <span class="ssa-muted">#<?= (int) $assignment['GIVER_USER_ID'] ?></span></td>
-                            <td><?= ssa_h(Notifier::userName($receiver)) ?> <span class="ssa-muted">#<?= (int) $assignment['RECEIVER_USER_ID'] ?></span></td>
-                            <td><?= (string) $assignment['NOTIFIED'] === 'Y' ? '<span class="ssa-badge open">trimisă</span>' : '<span class="ssa-badge closed">în așteptare</span>' ?></td>
-                            <td><?= ssa_h(ssa_datetime((string) $assignment['NOTIFIED_AT'])) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

@@ -11,6 +11,8 @@ class EventService
     public const STATUS_OPEN = 'open';
     public const STATUS_DRAWN = 'drawn';
     public const STATUS_INSUFFICIENT = 'insufficient';
+    public const STATUS_ODD = 'odd';
+    public const STATUS_HOLD = 'hold';
     public const STATUS_CANCELLED = 'cancelled';
 
     public static function get(int $eventId): ?array
@@ -276,6 +278,72 @@ class EventService
     }
 
     /**
+     * Admin override: changes a participant's vote after the public
+     * registration has closed. Blocked once allocations exist; the admin must
+     * reset the allocation first.
+     *
+     * @return array{ok:bool,message:string}
+     */
+    public static function adminSetParticipant(int $eventId, int $userId, string $participates): array
+    {
+        $participates = $participates === 'N' ? 'N' : 'Y';
+        $event = self::get($eventId);
+
+        if (! $event) {
+            return ['ok' => false, 'message' => 'Evenimentul nu a fost găsit.'];
+        }
+        if ((string) $event['STATUS'] === self::STATUS_DRAWN) {
+            return [
+                'ok' => false,
+                'message' => 'Repartizarea a fost deja făcută. Ștergeți repartizarea din Setări pentru a putea modifica voturile.',
+            ];
+        }
+        if ($userId <= 0) {
+            return ['ok' => false, 'message' => 'Alegeți un utilizator valid.'];
+        }
+
+        $user = Notifier::user($userId);
+        if (! empty($user['DELETED'])) {
+            return ['ok' => false, 'message' => 'Utilizatorul selectat nu există.'];
+        }
+
+        $existing = self::participantForUser($eventId, $userId);
+        $now = new BitrixDateTime();
+
+        if ($existing) {
+            $result = ParticipantTable::update((int) $existing['ID'], [
+                'PARTICIPATES' => $participates,
+                'EVENT_NOTIFIED' => 'N',
+                'EVENT_NOTIFIED_AT' => null,
+                'UPDATED_AT' => $now,
+            ]);
+        } else {
+            $result = ParticipantTable::add([
+                'EVENT_ID' => $eventId,
+                'USER_ID' => $userId,
+                'PARTICIPATES' => $participates,
+                'EVENT_NOTIFIED' => 'N',
+                'CREATED_AT' => $now,
+                'UPDATED_AT' => $now,
+            ]);
+        }
+
+        if (! $result->isSuccess()) {
+            return ['ok' => false, 'message' => implode('; ', $result->getErrorMessages())];
+        }
+
+        Notifier::log('admin-participant', 'event='.$eventId.' user='.$userId.' '.$participates);
+
+        $safeName = htmlspecialchars(Notifier::userName($user), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        return [
+            'ok' => true,
+            'message' => 'Votul pentru '.$safeName.' a fost salvat ca '
+                .($participates === 'Y' ? 'Participă' : 'Nu participă').'.',
+        ];
+    }
+
+    /**
      * @return array{total:int,yes:int,no:int,assigned:int,notified:int}
      */
     public static function counts(int $eventId): array
@@ -368,7 +436,13 @@ class EventService
     {
         $status = strtolower((string) ($event['STATUS'] ?? self::STATUS_OPEN));
 
-        if (in_array($status, [self::STATUS_DRAWN, self::STATUS_INSUFFICIENT, self::STATUS_CANCELLED], true)) {
+        if (in_array($status, [
+            self::STATUS_DRAWN,
+            self::STATUS_INSUFFICIENT,
+            self::STATUS_ODD,
+            self::STATUS_HOLD,
+            self::STATUS_CANCELLED,
+        ], true)) {
             return $status;
         }
 
@@ -392,7 +466,20 @@ class EventService
     }
 
     /**
-     * Performs the draw. The registration must be over unless $force is true.
+     * The draw is made the day after the registration end date. On the end
+     * date itself participants can no longer vote, but the allocation waits
+     * for the next day.
+     */
+    public static function drawDayReached(array $event): bool
+    {
+        $end = self::dateString($event['REG_END'] ?? '');
+
+        return $end !== '' && date('Y-m-d') > $end;
+    }
+
+    /**
+     * Performs the draw. The registration must be over and the next day must
+     * have arrived, unless $force is true (admin action).
      *
      * @return array{ok:bool,message:string,drawn:int,sent:int}
      */
@@ -404,16 +491,13 @@ class EventService
         }
 
         if ((string) $event['STATUS'] === self::STATUS_DRAWN && ! $force) {
-            return ['ok' => true, 'message' => 'Extragerea a fost deja făcută.', 'drawn' => 0, 'sent' => 0];
+            return ['ok' => true, 'message' => 'Repartizarea a fost deja făcută.', 'drawn' => 0, 'sent' => 0];
         }
 
-        $state = self::state($event);
-        if (! $force && $state !== 'closed') {
+        if (! $force && ! self::drawDayReached($event)) {
             return [
                 'ok' => false,
-                'message' => $state === 'upcoming'
-                    ? 'Perioada de înscriere nu a început încă.'
-                    : 'Perioada de înscriere nu s-a încheiat încă.',
+                'message' => 'Repartizarea se face în ziua următoare după încheierea înscrierii.',
                 'drawn' => 0,
                 'sent' => 0,
             ];
@@ -423,10 +507,11 @@ class EventService
         $userIds = array_map(static fn (array $row): int => (int) $row['USER_ID'], $participants);
 
         if (count($userIds) < 2) {
+            self::clearAllocations($eventId);
             self::updateStatus($eventId, self::STATUS_INSUFFICIENT, null);
             Notifier::adminAlert(
                 'Secret Santa - participanți insuficienți',
-                'Evenimentul "'.$event['TITLE'].'" nu poate fi extras: sunt '.count($userIds).' participant(ă) înscris(ă). Este nevoie de cel puțin 2.'
+                'Evenimentul "'.$event['TITLE'].'" nu poate fi repartizat: sunt '.count($userIds).' participant(ă) înscris(ă). Este nevoie de cel puțin 2.'
             );
 
             return [
@@ -437,9 +522,25 @@ class EventService
             ];
         }
 
+        if (count($userIds) % 2 !== 0) {
+            self::clearAllocations($eventId);
+            self::updateStatus($eventId, self::STATUS_ODD, null);
+            Notifier::adminAlert(
+                'Secret Santa - număr impar de participanți',
+                'Evenimentul "'.$event['TITLE'].'" nu poate fi repartizat: sunt '.count($userIds).' participanți, iar numărul trebuie să fie par. Administratorul poate modifica voturile din tabul Participanți.'
+            );
+
+            return [
+                'ok' => false,
+                'message' => 'Numărul participanților este impar ('.count($userIds).'). Repartizarea necesită un număr par. Modificați voturile în tabul Participanți și încercați din nou.',
+                'drawn' => 0,
+                'sent' => 0,
+            ];
+        }
+
         $assignments = Draw::assign($userIds);
         if ($assignments === []) {
-            return ['ok' => false, 'message' => 'Extragerea nu a putut fi generată.', 'drawn' => 0, 'sent' => 0];
+            return ['ok' => false, 'message' => 'Repartizarea nu a putut fi generată.', 'drawn' => 0, 'sent' => 0];
         }
 
         $connection = Application::getConnection();
@@ -447,6 +548,9 @@ class EventService
 
         try {
             $connection->queryExecute('DELETE FROM b_bitrix_secretsanta_assignment WHERE EVENT_ID = '.$eventId);
+            $connection->queryExecute(
+                "UPDATE b_bitrix_secretsanta_participant SET EVENT_NOTIFIED = 'N', EVENT_NOTIFIED_AT = NULL WHERE EVENT_ID = ".$eventId
+            );
             $nowSql = $connection->getSqlHelper()->forSql(date('Y-m-d H:i:s'));
             $connection->queryExecute(
                 "UPDATE b_bitrix_secretsanta_event SET STATUS = '".self::STATUS_DRAWN."'"
@@ -475,7 +579,7 @@ class EventService
 
             return [
                 'ok' => false,
-                'message' => 'Extragerea a eșuat: '.$exception->getMessage(),
+                'message' => 'Repartizarea a eșuat: '.$exception->getMessage(),
                 'drawn' => 0,
                 'sent' => 0,
             ];
@@ -491,51 +595,40 @@ class EventService
 
         return [
             'ok' => true,
-            'message' => 'Extragerea a fost finalizată pentru '.count($assignments).' participanți. Notificări trimise: '.$sent.'.',
+            'message' => 'Repartizarea a fost finalizată pentru '.count($assignments).' participanți. Notificări trimise: '.$sent.'.',
             'drawn' => count($assignments),
             'sent' => $sent,
         ];
     }
 
     /**
-     * Deletes the draw and reopens the registration. If the deadline has
-     * already passed, it is moved one week ahead so the agent does not draw
-     * again immediately.
+     * Deletes the allocations and puts the event on hold, so the admin can
+     * correct votes before running the allocation again. The agent does not
+     * touch an event in the "hold" status.
      *
      * @return array{ok:bool,message:string}
      */
-    public static function resetDraw(int $eventId, bool $extend = true): array
+    public static function resetDraw(int $eventId): array
     {
         $event = self::get($eventId);
         if (! $event) {
             return ['ok' => false, 'message' => 'Evenimentul nu a fost găsit.'];
         }
 
+        self::clearAllocations($eventId);
+
         $connection = Application::getConnection();
-        $connection->queryExecute('DELETE FROM b_bitrix_secretsanta_assignment WHERE EVENT_ID = '.$eventId);
         $connection->queryExecute(
-            "UPDATE b_bitrix_secretsanta_participant SET EVENT_NOTIFIED = 'N', EVENT_NOTIFIED_AT = NULL WHERE EVENT_ID = ".$eventId
-        );
-
-        $newEnd = self::dateString($event['REG_END'] ?? '');
-        $message = 'Extragerea a fost ștearsă, iar înscrierea a fost redeschisă.';
-
-        if ($extend && $newEnd !== '' && $newEnd < date('Y-m-d')) {
-            $newEnd = date('Y-m-d', strtotime('+7 days'));
-            $connection->queryExecute(
-                "UPDATE b_bitrix_secretsanta_event SET REG_END = '".$connection->getSqlHelper()->forSql($newEnd)."' WHERE ID = ".$eventId
-            );
-            $message .= ' Perioada de înscriere a fost prelungită până la '.self::formatDate($newEnd).'.';
-        }
-
-        $connection->queryExecute(
-            "UPDATE b_bitrix_secretsanta_event SET STATUS = '".self::STATUS_OPEN."', DRAWN_AT = NULL, UPDATED_AT = '"
+            "UPDATE b_bitrix_secretsanta_event SET STATUS = '".self::STATUS_HOLD."', DRAWN_AT = NULL, UPDATED_AT = '"
             .$connection->getSqlHelper()->forSql(date('Y-m-d H:i:s'))."' WHERE ID = ".$eventId
         );
 
         Notifier::log('reset-draw', 'event='.$eventId);
 
-        return ['ok' => true, 'message' => $message];
+        return [
+            'ok' => true,
+            'message' => 'Repartizarea a fost ștearsă. Corectați voturile în tabul Participanți, apoi finalizați din nou repartizarea.',
+        ];
     }
 
     /**
@@ -666,7 +759,7 @@ class EventService
 
             if ((string) $event['STATUS'] === self::STATUS_OPEN
                 && Settings::autoDraw()
-                && self::state($event) === 'closed'
+                && self::drawDayReached($event)
             ) {
                 $result = self::finalize($eventId, false, true);
                 $report[] = 'event '.(int) ($event['EVENT_YEAR'] ?? 0).': '.$result['message'];
@@ -677,7 +770,7 @@ class EventService
                 try {
                     $sent = self::notifyAssignments($eventId);
                     if ($sent > 0) {
-                        $report[] = 'event '.(int) ($event['EVENT_YEAR'] ?? 0).': '.$sent.' notificări de extragere.';
+                        $report[] = 'event '.(int) ($event['EVENT_YEAR'] ?? 0).': '.$sent.' notificări de repartizare.';
                     }
                 } catch (\Throwable $exception) {
                     Notifier::log('notify-error', 'event='.$eventId.' assignments '.$exception->getMessage());
@@ -706,9 +799,11 @@ class EventService
         return match ($status) {
             'open' => 'Înscriere deschisă',
             'upcoming' => 'Înscrierea nu a început',
-            'closed' => 'Înscriere încheiată — în așteptarea extragerii',
-            'drawn' => 'Extragere finalizată',
+            'closed' => 'Înscriere încheiată — repartizarea se face în ziua următoare',
+            'drawn' => 'Repartizare finalizată',
             'insufficient' => 'Participanți insuficienți',
+            'odd' => 'Număr impar de participanți',
+            'hold' => 'Repartizare în pregătire',
             'cancelled' => 'Anulat',
             default => $status,
         };
@@ -794,6 +889,15 @@ class EventService
         }
 
         return $default;
+    }
+
+    private static function clearAllocations(int $eventId): void
+    {
+        $connection = Application::getConnection();
+        $connection->queryExecute('DELETE FROM b_bitrix_secretsanta_assignment WHERE EVENT_ID = '.$eventId);
+        $connection->queryExecute(
+            "UPDATE b_bitrix_secretsanta_participant SET EVENT_NOTIFIED = 'N', EVENT_NOTIFIED_AT = NULL WHERE EVENT_ID = ".$eventId
+        );
     }
 
     private static function updateStatus(int $eventId, string $status, ?string $drawnAt): void

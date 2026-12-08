@@ -12,6 +12,8 @@
 .ssp-status.closed{background:#fef3c7;color:#92400e;border-color:transparent}
 .ssp-status.drawn{background:#ede9fe;color:#6d28d9;border-color:transparent}
 .ssp-status.insufficient{background:#fee2e2;color:#b91c1c;border-color:transparent}
+.ssp-status.odd{background:#ffedd5;color:#c2410c;border-color:transparent}
+.ssp-status.hold{background:#e0f2fe;color:#0369a1;border-color:transparent}
 .ssp-status.cancelled{background:#e2e8f0;color:#475569;border-color:transparent}
 .ssp-alert{margin:16px 0;padding:12px 15px;border-radius:12px;font-weight:600;border:1px solid transparent}
 .ssp-alert.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}

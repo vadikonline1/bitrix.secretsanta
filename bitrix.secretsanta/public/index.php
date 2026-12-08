@@ -93,17 +93,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! empty($_POST['ss_action'])) {
     }
 }
 
-$state = $event ? EventService::state($event) : 'none';
-$participant = ($event && $userId > 0)
-    ? EventService::participantForUser((int) $event['ID'], $userId)
-    : null;
-$assignment = ($event && $state === 'drawn')
-    ? EventService::assignmentForUser((int) $event['ID'], $userId)
-    : null;
-$receiver = $assignment ? Notifier::user((int) $assignment['RECEIVER_USER_ID']) : null;
-$counts = $event
-    ? EventService::counts((int) $event['ID'])
-    : ['total' => 0, 'yes' => 0, 'no' => 0, 'assigned' => 0, 'notified' => 0];
+$state = 'none';
+$participant = null;
+$assignment = null;
+$receiver = null;
+$counts = ['total' => 0, 'yes' => 0, 'no' => 0, 'assigned' => 0, 'notified' => 0];
+
+if ($event) {
+    try {
+        $state = EventService::state($event);
+        $participant = $userId > 0
+            ? EventService::participantForUser((int) $event['ID'], $userId)
+            : null;
+        $assignment = $state === 'drawn'
+            ? EventService::assignmentForUser((int) $event['ID'], $userId)
+            : null;
+        $receiver = $assignment ? Notifier::user((int) $assignment['RECEIVER_USER_ID']) : null;
+        $counts = EventService::counts((int) $event['ID']);
+    } catch (\Throwable $exception) {
+        $event = null;
+        $errors[] = 'Datele evenimentului nu au putut fi încărcate. Contactați administratorul.';
+    }
+}
 
 $view = [
     'EVENT' => $event,

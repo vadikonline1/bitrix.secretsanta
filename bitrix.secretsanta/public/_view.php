@@ -98,8 +98,8 @@ $year = $event ? (int) $event['EVENT_YEAR'] : 0;
                 </form>
 
                 <p class="ssp-note">
-                    Dacă alegi „Particip”, vei primi pe portal numele persoanei căreia îi oferi un cadou,
-                    imediat după închiderea înscrierilor.
+                    Dacă alegi „Particip”, vei primi pe portal numele persoanei căreia îi oferi un cadou
+                    în ziua următoare după închiderea înscrierilor.
                 </p>
             </div>
         <?php elseif ($state === 'upcoming'): ?>
@@ -113,9 +113,9 @@ $year = $event ? (int) $event['EVENT_YEAR'] : 0;
         <?php elseif ($state === 'closed'): ?>
             <div class="ssp-card">
                 <h2>Înscrierea s-a încheiat</h2>
-                <p>Perioada de înscriere s-a încheiat. Extragerea se face automat și vei primi o notificare pe portal cu persoana căreia îi oferi un cadou.</p>
+                <p>Perioada de înscriere s-a încheiat. Repartizarea se face în ziua următoare, dacă numărul participanților este par. Vei primi o notificare pe portal cu persoana căreia îi oferi un cadou.</p>
                 <?php if ($currentYes): ?>
-                    <p class="ssp-muted">Ai ales să participi. Așteaptă notificarea cu extragerea.</p>
+                    <p class="ssp-muted">Ai ales să participi. Așteaptă notificarea cu repartizarea.</p>
                 <?php elseif ($currentNo): ?>
                     <p class="ssp-muted">Ai ales să nu participi.</p>
                 <?php else: ?>
@@ -125,10 +125,23 @@ $year = $event ? (int) $event['EVENT_YEAR'] : 0;
         <?php elseif ($state === 'insufficient'): ?>
             <div class="ssp-card ssp-warning">
                 <h2>Participanți insuficienți</h2>
-                <p>Nu s-au înscris suficiente persoane pentru a face extragerea. Administratorul a fost notificat.</p>
+                <p>Nu s-au înscris suficiente persoane pentru a face repartizarea. Administratorul a fost notificat.</p>
                 <?php if ($currentYes): ?>
                     <p class="ssp-muted">Ai ales să participi, dar evenimentul nu poate continua fără cel puțin 2 participanți.</p>
                 <?php endif; ?>
+            </div>
+        <?php elseif ($state === 'odd'): ?>
+            <div class="ssp-card ssp-warning">
+                <h2>Număr impar de participanți</h2>
+                <p>Numărul participanților este impar, iar repartizarea necesită un număr par. Administratorul a fost notificat și poate corecta lista.</p>
+                <?php if ($currentYes): ?>
+                    <p class="ssp-muted">Ai ales să participi. Așteaptă ca administratorul să finalizeze repartizarea.</p>
+                <?php endif; ?>
+            </div>
+        <?php elseif ($state === 'hold'): ?>
+            <div class="ssp-card">
+                <h2>Repartizarea este în pregătire</h2>
+                <p>Administratorul corectează lista de participanți. Repartizarea va fi finalizată în curând.</p>
             </div>
         <?php elseif ($state === 'cancelled'): ?>
             <div class="ssp-card ssp-warning">
@@ -153,8 +166,8 @@ $year = $event ? (int) $event['EVENT_YEAR'] : 0;
                 </div>
             <?php elseif ($currentYes): ?>
                 <div class="ssp-card ssp-warning">
-                    <h2>Extragerea nu este disponibilă</h2>
-                    <p>Ai ales să participi, dar extragerea nu a putut fi finalizată. Contactează administratorul.</p>
+                    <h2>Repartizarea nu este disponibilă</h2>
+                    <p>Ai ales să participi, dar repartizarea nu a putut fi finalizată. Contactează administratorul.</p>
                 </div>
             <?php elseif ($currentNo): ?>
                 <div class="ssp-card">

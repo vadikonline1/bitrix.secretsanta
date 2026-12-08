@@ -1,14 +1,14 @@
 # Secret Santa — modul Bitrix24 On-Prem
 
 Modul local pentru organizarea unui schimb anonim de cadouri Secret Santa:
-pagina publică de înscriere, extragere automată și notificări pe portal.
+pagina publică de vot, repartizare automată în perechi și notificări pe portal.
 
 - **Module ID:** `bitrix.secretsanta`
 - **Class:** `bitrix_secretsanta` (`install/index.php`)
 - **Namespace:** `Bitrix\Secretsanta`
 - **Tables:** `b_bitrix_secretsanta_*`
-- **Version:** 1.0.0
-- **Admin:** **Servicii → Secret Santa**
+- **Version:** 1.1.0
+- **Admin:** **Servicii → Secret Santa** (doar **Setări** și **Participanți**)
 - **Public:** `/secretsanta/`
 
 ## Fluxul evenimentului
@@ -16,15 +16,20 @@ pagina publică de înscriere, extragere automată și notificări pe portal.
 1. Administratorul configurează evenimentul pentru un an (implicit este creat
    evenimentul anului curent cu perioada **01.12 – 31.12**).
 2. Utilizatorii autentificați deschid `/secretsanta/` și aleg **Particip** sau
-   **Nu particip** în perioada de înscriere.
-3. La ora limită din ultima zi de înscriere, agentul rulează extragerea:
-   fiecare participant primește o altă persoană căreia îi oferă cadou în secret.
-4. Imediat după extragere, sistemul trimite fiecărui participant o notificare
-   pe portal cu numele persoanei, bugetul și detaliile evenimentului.
-5. Pe data evenimentului, la ora configurată, participanții primesc o a doua
+   **Nu particip**.
+3. Votul poate fi schimbat de utilizator până la **Sfârșitul înscrierii**
+   (data + ora limită). După acest moment pagina publică nu mai permite votarea.
+4. După expirare, doar administratorul mai poate corecta voturile, din tabul
+   **Participanți**.
+5. **În ziua următoare** după Sfârșitul înscrierii, agentul face repartizarea
+   dacă numărul participanților este **par**. Participanții sunt amestecați și
+   împărțiți în perechi; fiecare pereche își schimbă cadouri (A ↔ B).
+6. Imediat după repartizare, fiecare participant primește pe portal numele
+   persoanei căreia îi oferă cadou, bugetul și detaliile evenimentului.
+7. Pe data evenimentului, la ora configurată, participanții primesc o a doua
    notificare cu textul liber completat de administrator: data, ora, locația
    unde se adună și alte detalii.
-6. Pagina publică afișează permanent starea înscrierii, iar după extragere
+8. Pagina publică afișează permanent starea înscrierii, iar după repartizare
    arată persoana primită — doar utilizatorului autentificat.
 
 ## Pagina publică
@@ -33,72 +38,88 @@ pagina publică de înscriere, extragere automată și notificări pe portal.
 - Afișează titlul, descrierea, perioada de înscriere, numărul de participanți și
   ziua evenimentului.
 - Butoane **Particip** / **Nu particip** doar cât timp înscrierea este deschisă.
-- Stări afișate: `upcoming`, `open`, `closed` (în așteptarea extragerii),
-  `drawn`, `insufficient`.
-- După extragere, participantul vede doar numele persoanei pe care o ajută;
+- După **Sfârșitul înscrierii** butoanele dispar; votul nu mai poate fi schimbat
+  din pagina publică.
+- Stări afișate: `upcoming`, `open`, `closed` (în așteptarea repartizării),
+  `drawn`, `insufficient`, `odd`, `hold`, `cancelled`.
+- După repartizare, participantul vede doar numele persoanei pe care o ajută;
   ceilalți participanți nu sunt afișați.
 - Suportă `?year=YYYY` pentru a deschide un anume eveniment.
 
 ## Administrare
 
-Tab-uri în **Servicii → Secret Santa**:
+Meniul **Servicii → Secret Santa** are exact două pagini:
 
-- **Eveniment** — titlu, descriere, perioada de înscriere, ora limită, buget,
+- **Setări** — titlu, descriere, perioada de înscriere, ora limită, buget,
   ziua evenimentului și textul liber pentru notificarea zilei evenimentului.
-- **Participanți** — toate răspunsurile, cu nume, email, alegere și data
-  actualizării.
-- **Extrageri** — cine oferă cadou cui și dacă notificarea a fost trimisă.
+  Aici se află și acțiunile de repartizare, diagnosticul și notificarea de test.
+- **Participanți** — toate voturile, cu nume, email, alegere și data actualizării.
+  Administratorul poate adăuga sau modifica un vot oricând, inclusiv după
+  Sfârșitul înscrierii, cu excepția cazului în care repartizarea este deja
+  făcută.
 
-Acțiuni disponibile:
+Setările globale de notificări rămân în **Setări → Module → Secret Santa**
+(`options.php`), dar nu mai apar ca pagină separată în meniul modulului.
 
-- **Finalizează extragerea acum** — extrage imediat, chiar dacă perioada nu s-a
-  încheiat (util pentru teste sau recuperare).
-- **Șterge extragerea și redeschide** — șterge extragerile, resetează
-  notificările și redeschide înscrierea. Dacă termenul a trecut, îl prelungește
-  cu 7 zile ca agentul să nu extragă imediat din nou.
+### Acțiuni disponibile
+
+- **Finalizează repartizarea acum** — repartizează imediat, chiar dacă nu a
+  sosit ziua următoare (util pentru teste sau recuperare). Necesită număr par de
+  participanți.
+- **Șterge repartizarea (pentru corecturi)** — șterge perechile, resetează
+  notificările de eveniment și pune evenimentul în starea `hold`. Adminul poate
+  corecta voturile în **Participanți**, apoi poate finaliza din nou repartizarea.
 - **Retrimite notificările netrimise** — util dacă modulul `im` a fost
   indisponibil.
 - **Trimite notificarea zilei evenimentului acum** — pentru test sau trimitere
-  manuală.
+  manuală; retrimite tuturor participanților activi.
 - **Trimite notificare de test** — verifică livrarea către utilizatorul curent.
 
 ## Setări globale
 
-**Setări → Module → Secret Santa** (sau link-ul din admin):
+**Setări → Module → Secret Santa**:
 
 - **EVENT_NOTIFY_TIME** — ora la care se trimite notificarea zilei evenimentului
   (implicit `09:00`).
-- **AUTO_DRAW** — extragere automată la finalul înscrierii (implicit `Y`).
+- **AUTO_DRAW** — repartizare automată în ziua următoare după înscriere
+  (implicit `Y`).
 - **NOTIFY_IM** — notificări prin modulul `im` + Pull (implicit `Y`).
 
-## Extragere
+## Repartizare
 
 Algoritmul este în `lib/Draw.php`:
 
 1. se elimină duplicatele și ID-urile invalide;
-2. lista de participanți este amestecată cu Fisher–Yates și `random_int()`;
-3. fiecare participant primește următorul participant din ciclu, cu wrap-around.
+2. dacă numărul participanților este mai mic de 2 sau **impar**, nu se face
+   repartizarea;
+3. lista de participanți este amestecată cu Fisher–Yates și `random_int()`;
+4. participanții sunt împărțiți în perechi consecutive, iar fiecare pereche
+   schimbă cadouri (A → B, B → A).
 
-Un singur ciclu garantează că:
+Rezultatul garantează că:
 
+- numărul participanților este par;
 - nimeni nu se extrage pe sine;
 - fiecare participant dă exact un cadou;
-- fiecare participant primește exact un cadou.
+- fiecare participant primește exact un cadou;
+- fiecare cadou este schimbat în cadrul unei perechi mutuale.
 
-Sunt necesari cel puțin 2 participanți. Dacă sunt mai puțini, evenimentul este
-marcat `insufficient` și administratorii primesc notificare.
+Dacă sunt mai puțin de 2 participanți, evenimentul este marcat
+`insufficient`. Dacă numărul este impar, este marcat `odd`. În ambele cazuri
+administratorii primesc notificare, iar adminul poate corecta voturile din
+**Participanți** și poate relansa repartizarea.
 
 ## Notificări
 
 - Se folosește `CIMNotify::Add` (notificări portal + push mobil) și
   `CPullStack::AddByUser` pentru actualizare live.
-- Notificarea de extragere conține: numele persoanei, funcția (dacă există),
+- Notificarea de repartizare conține: numele persoanei, funcția (dacă există),
   bugetul recomandat, descrierea evenimentului, ziua evenimentului și linkul
   către `/secretsanta/?year=YYYY`.
 - Notificarea zilei evenimentului conține textul liber `EVENT_DETAILS`.
 - Fiecare notificare este marcată în bază (`NOTIFIED`, `EVENT_NOTIFIED`), deci
   agentul retrimite doar ce nu a ajuns.
-- Log-ul ultimelor 100 de acțiuni este vizibil în tabul **Eveniment →
+- Log-ul ultimelor 100 de acțiuni este vizibil în tabul **Setări →
   Diagnostic** și în opțiunea `NOTIFY_LOG`.
 
 ## Agent
@@ -111,9 +132,9 @@ La instalare se creează agentul:
 
 Rulează la fiecare **15 minute** și:
 
-1. extrage cadourile pentru evenimentele `open` a căror perioadă s-a încheiat
-   (dacă `AUTO_DRAW = Y`);
-2. retrimite notificările de extragere netrimise;
+1. face repartizarea pentru evenimentele `open` la care a trecut ziua de
+   Sfârșit înscriere (dacă `AUTO_DRAW = Y`);
+2. retrimite notificările de repartizare netrimise;
 3. trimite notificările zilei evenimentului la ora configurată.
 
 ## Instalare
@@ -131,7 +152,7 @@ Rulează la fiecare **15 minute** și:
    - înregistrează opțiunile implicite și agentul;
    - creează evenimentul anului curent cu perioada 01.12 – 31.12.
 3. Adăugați linkul `/secretsanta/` în meniul public.
-4. Deschideți **Servicii → Secret Santa** și completați detaliile.
+4. Deschideți **Servicii → Secret Santa → Setări** și completați detaliile.
 
 Dezinstalarea șterge tabelele, stub-urile și folderul public `/secretsanta/`.
 
@@ -142,11 +163,11 @@ bitrix.secretsanta/
 ├── .description.php
 ├── include.php                 # autoload clase
 ├── default_option.php
-├── options.php                 # setări globale
+├── options.php                 # setări globale (Setări → Module)
 ├── admin/
 │   ├── menu.php
 │   └── pages/
-│       ├── admin.php           # eveniment, participanți, extrageri
+│       ├── admin.php           # Setări + Participanți
 │       └── admin.css
 ├── install/
 │   ├── index.php               # CModule installer
@@ -189,13 +210,15 @@ bitrix.secretsanta/
 php tests/run-tests.php
 ```
 
-Testele verifică algoritmul de extragere: listă goală, un participant, doi
-participanți, absența auto-extragerii, unicitatea destinatarilor și
-randomizarea.
+Testele verifică algoritmul de repartizare: listă goală, un participant, număr
+impar, două perechi, absența auto-repartizării, unicitatea destinatarilor,
+perechile mutuale și randomizarea.
 
 ## Securitate
 
 - Pagina publică cere autentificare și verifică `bitrix_sessid` la POST.
+- După Sfârșitul înscrierii, pagina publică nu mai acceptă voturi.
+- Doar administratorul poate modifica voturile după expirare.
 - Administrarea cere administrator de portal sau membru al grupului modulului.
 - Numele persoanei primite este afișat doar utilizatorului autentificat.
 - Interogările SQL folosesc ID-uri întregi și `forSql()` pentru valori text.

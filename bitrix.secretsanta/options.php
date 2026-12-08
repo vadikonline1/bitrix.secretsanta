@@ -33,7 +33,7 @@ $APPLICATION->SetTitle('Secret Santa — setări modul');
 require_once $_SERVER['DOCUMENT_ROOT'].'/bitrix/modules/main/include/prolog_admin_after.php';
 
 $tabControl = new CAdminTabControl('tabControl', [
-    ['DIV' => 'edit1', 'TAB' => 'Setări Secret Santa', 'TITLE' => 'Setări globale pentru notificări și extragere'],
+    ['DIV' => 'edit1', 'TAB' => 'Setări Secret Santa', 'TITLE' => 'Setări globale pentru notificări și repartizare'],
 ]);
 
 if ($saved) {
@@ -55,15 +55,15 @@ if ($saved) {
         </td>
     </tr>
     <tr>
-        <td>Extragere automată:</td>
+        <td>Repartizare automată:</td>
         <td>
             <label>
                 <input type="checkbox" name="AUTO_DRAW" value="1" <?= Settings::autoDraw() ? 'checked' : '' ?>>
-                Extrage automat cadourile la finalul perioadei de înscriere
+                Repartizează automat cadourile în ziua următoare după înscriere
             </label>
             <div class="adm-info-message" style="margin-top:6px;">
-                Agentul rulează la fiecare 15 minute. Dacă este dezactivat, extragerea se face manual
-                din <b>Servicii → Secret Santa → Eveniment</b>.
+                Agentul rulează la fiecare 15 minute. Dacă este dezactivat, repartizarea se face manual
+                din <b>Servicii → Secret Santa → Setări</b>.
             </div>
         </td>
     </tr>

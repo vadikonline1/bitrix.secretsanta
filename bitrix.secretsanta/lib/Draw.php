@@ -5,14 +5,14 @@ namespace Bitrix\Secretsanta;
 /**
  * Pure assignment algorithm. Kept free of Bitrix dependencies so it can be
  * tested outside a portal.
+ *
+ * Participants are paired: with an even number of participants, each pair
+ * exchanges gifts (A gives to B, B gives to A). An odd number of participants
+ * cannot be paired and produces no assignments.
  */
 class Draw
 {
     /**
-     * Each participant gives a gift to the next participant in a random cycle.
-     * A single cycle guarantees that nobody is assigned to themselves and that
-     * every participant gives and receives exactly one gift.
-     *
      * @param  array<int,int|string>  $userIds
      * @return array<int,int> giver user id => receiver user id
      */
@@ -28,17 +28,18 @@ class Draw
         $ids = array_values($ids);
 
         $count = count($ids);
-        if ($count < 2) {
+        if ($count < 2 || $count % 2 !== 0) {
             return [];
         }
 
         $ids = self::shuffle($ids);
         $assignments = [];
 
-        for ($index = 0; $index < $count; $index++) {
-            $giver = $ids[$index];
-            $receiver = $ids[($index + 1) % $count];
-            $assignments[$giver] = $receiver;
+        for ($index = 0; $index < $count; $index += 2) {
+            $first = $ids[$index];
+            $second = $ids[$index + 1];
+            $assignments[$first] = $second;
+            $assignments[$second] = $first;
         }
 
         return $assignments;
