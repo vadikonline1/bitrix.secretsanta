@@ -32,96 +32,153 @@ if (! Permissions::canManageSettings()) {
 $APPLICATION->SetTitle('Secret Santa');
 $ssaAdminCss = <<<'SSA_CSS'
 .ssa-wrap{
-  --ssa-bg:#f6f8fc;
+  --ssa-bg:#f4f7fb;
   --ssa-card:#ffffff;
   --ssa-ink:#0f172a;
   --ssa-muted:#64748b;
   --ssa-line:#e2e8f0;
-  --ssa-primary:#1d4ed8;
-  --ssa-primary-dark:#1e40af;
-  --ssa-radius:16px;
-  --ssa-shadow:0 10px 30px rgba(15,23,42,.06);
-  max-width:1180px;margin:0 auto;padding:22px 0 40px;color:var(--ssa-ink);font-size:13px;line-height:1.5
+  --ssa-line-strong:#cbd5e1;
+  --ssa-primary:#2563eb;
+  --ssa-primary-dark:#1d4ed8;
+  --ssa-violet:#7c3aed;
+  --ssa-green:#059669;
+  --ssa-amber:#d97706;
+  --ssa-rose:#e11d48;
+  --ssa-radius:20px;
+  --ssa-radius-sm:12px;
+  --ssa-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px rgba(15,23,42,.06);
+  --ssa-shadow-lg:0 24px 60px rgba(15,23,42,.18);
+  width:100%;max-width:none;margin:0;padding:0 0 44px;color:var(--ssa-ink);
+  font-size:13px;line-height:1.5
 }
 .ssa-wrap *{box-sizing:border-box}
-.ssa-page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:0 0 18px}
-.ssa-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
-.ssa-page-title{margin:4px 0 4px;font-size:30px;line-height:1.1;letter-spacing:-.03em;color:#0f172a}
-.ssa-page-subtitle{margin:0;color:#64748b;font-size:13px}
-.ssa-page-year{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--ssa-card);border:1px solid var(--ssa-line);border-radius:14px;box-shadow:var(--ssa-shadow)}
-.ssa-page-year span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:800}
-.ssa-page-year strong{font-size:20px;color:#0f172a}
-.ssa-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px}
-.ssa-tabs{display:inline-flex;gap:4px;padding:4px;background:#eef2f7;border:1px solid #e2e8f0;border-radius:13px}
-.ssa-tabs a{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;color:#475569;text-decoration:none;font-weight:800;font-size:12px}
+.ssa-wrap a{text-decoration:none}
+.ssa-hero{
+  position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;
+  gap:26px;flex-wrap:wrap;margin:0 0 18px;padding:28px 30px;border-radius:26px;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(96,165,250,.34),transparent 34%),
+    radial-gradient(circle at 88% 8%,rgba(167,139,250,.3),transparent 40%),
+    linear-gradient(135deg,#0b1220 0%,#12224a 48%,#2e1065 100%);
+  color:#fff;box-shadow:var(--ssa-shadow-lg)
+}
+.ssa-hero:before{
+  content:"";position:absolute;left:-120px;bottom:-180px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,.3),transparent 66%);pointer-events:none
+}
+.ssa-hero:after{
+  content:"";position:absolute;right:-70px;top:-120px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.14),transparent 66%);pointer-events:none
+}
+.ssa-hero-main{display:flex;align-items:flex-start;gap:18px;min-width:0;position:relative;z-index:1}
+.ssa-hero-icon{
+  display:flex;align-items:center;justify-content:center;flex:0 0 56px;width:56px;height:56px;
+  border-radius:17px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  color:#bfdbfe;backdrop-filter:blur(8px)
+}
+.ssa-hero-icon svg{width:28px;height:28px}
+.ssa-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#93c5fd}
+.ssa-page-title{margin:6px 0 6px;font-size:clamp(26px,3vw,38px);line-height:1.04;letter-spacing:-.035em;color:#fff;font-weight:900}
+.ssa-page-subtitle{margin:0;max-width:720px;color:#cbd5e1;font-size:13px;line-height:1.55}
+.ssa-hero-side{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.ssa-hero-year{display:flex;flex-direction:column;gap:1px;padding:10px 15px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.ssa-hero-year span{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:#bfdbfe;font-weight:900}
+.ssa-hero-year strong{font-size:22px;line-height:1.1;color:#fff}
+.ssa-hero-state{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;font-size:11px;font-weight:800;backdrop-filter:blur(8px)}
+.ssa-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.16)}
+.ssa-dot.muted{background:#94a3b8;box-shadow:0 0 0 4px rgba(148,163,184,.16)}
+.ssa-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.ssa-tabs{display:inline-flex;gap:5px;padding:5px;background:#e9eef6;border:1px solid #dde5ef;border-radius:14px}
+.ssa-tabs a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;color:#475569;font-weight:900;font-size:12px;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
 .ssa-tabs a:hover{color:#1d4ed8;background:#fff}
-.ssa-tabs a.active{background:#fff;color:#1d4ed8;box-shadow:0 4px 12px rgba(15,23,42,.09)}
+.ssa-tabs a.active{background:#fff;color:#1d4ed8;box-shadow:0 5px 16px rgba(15,23,42,.1)}
 .ssa-tab-icon{display:inline-flex;width:16px;height:16px}
 .ssa-tab-icon svg{width:16px;height:16px}
-.ssa-yearbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border:1px solid var(--ssa-line);border-radius:13px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.ssa-yearbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border:1px solid var(--ssa-line);border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
 .ssa-yearbar form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
-.ssa-yearbar label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:800}
-.ssa-yearbar input[type=number]{width:86px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#0f172a;background:#fff}
-.ssa-year-list{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;padding-left:8px;border-left:1px solid #e2e8f0}
-.ssa-year-chip{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:#475569;text-decoration:none;font-size:11px;font-weight:800}
+.ssa-yearbar label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:900}
+.ssa-yearbar input[type=number]{width:88px;height:34px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff}
+.ssa-yearbar input[type=number]:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+.ssa-year-list{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;padding-left:9px;border-left:1px solid #e2e8f0}
+.ssa-year-chip{display:inline-block;padding:5px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11px;font-weight:900;transition:background .15s ease,color .15s ease}
 .ssa-year-chip:hover{background:#e2e8f0;color:#1d4ed8}
 .ssa-year-chip.active{background:#1d4ed8;color:#fff}
-.ssa-year-nav{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#f1f5f9;color:#475569;text-decoration:none;font-size:14px;font-weight:900;line-height:1}
+.ssa-year-nav{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:7px;background:#f1f5f9;color:#475569;font-size:14px;font-weight:900;line-height:1}
 .ssa-year-nav:hover{background:#e2e8f0;color:#1d4ed8}
-.ssa-year-count{font-size:10px;color:#94a3b8;font-weight:800;white-space:nowrap}
-.ssa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
-.ssa-stat{display:flex;gap:12px;align-items:flex-start;padding:16px;background:#fff;border:1px solid var(--ssa-line);border-radius:15px;box-shadow:var(--ssa-shadow)}
-.ssa-stat-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#eff6ff;color:#1d4ed8}
-.ssa-stat-icon svg{width:20px;height:20px}
+.ssa-year-count{font-size:10px;color:#94a3b8;font-weight:900;white-space:nowrap}
+.ssa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.ssa-stat{position:relative;overflow:hidden;display:flex;gap:14px;align-items:flex-start;min-width:0;padding:18px;background:#fff;border:1px solid var(--ssa-line);border-radius:18px;box-shadow:var(--ssa-shadow)}
+.ssa-stat:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.ssa-stat:nth-child(2):before{background:linear-gradient(90deg,#059669,#10b981)}
+.ssa-stat:nth-child(3):before{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+.ssa-stat:nth-child(4):before{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.ssa-stat.good:before{background:linear-gradient(90deg,#059669,#10b981)}
+.ssa-stat.bad:before{background:linear-gradient(90deg,#e11d48,#f43f5e)}
+.ssa-stat-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#eff6ff;color:#1d4ed8}
+.ssa-stat-icon svg{width:21px;height:21px}
 .ssa-stat:nth-child(2) .ssa-stat-icon{background:#ecfdf5;color:#047857}
 .ssa-stat:nth-child(3) .ssa-stat-icon{background:#f5f3ff;color:#6d28d9}
 .ssa-stat:nth-child(4) .ssa-stat-icon{background:#fff7ed;color:#c2410c}
-.ssa-stat-body{min-width:0}
-.ssa-stat .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:800}
-.ssa-stat .val{font-size:23px;line-height:1.2;font-weight:800;margin:2px 0 2px;color:#0f172a;word-break:break-word}
-.ssa-stat.good .val{color:#047857}
-.ssa-stat.bad .val{color:#b91c1c}
 .ssa-stat.good .ssa-stat-icon{background:#ecfdf5;color:#047857}
-.ssa-stat.bad .ssa-stat-icon{background:#fef2f2;color:#b91c1c}
+.ssa-stat.bad .ssa-stat-icon{background:#fff1f2;color:#be123c}
+.ssa-stat-body{min-width:0;flex:1}
+.ssa-stat .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;font-weight:900}
+.ssa-stat .val{font-size:24px;line-height:1.15;font-weight:900;margin:3px 0 3px;color:#0f172a;word-break:break-word}
+.ssa-stat .val .ssa-badge{font-size:10px;vertical-align:middle}
+.ssa-stat.good .val{color:#047857}
+.ssa-stat.bad .val{color:#be123c}
 .ssa-muted{color:#64748b}
-.ssa-card{margin:0 0 18px;padding:22px;background:#fff;border:1px solid var(--ssa-line);border-radius:18px;box-shadow:var(--ssa-shadow)}
-.ssa-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 16px}
-.ssa-card-header h2{margin:0 0 3px;font-size:18px;line-height:1.2;color:#0f172a;letter-spacing:-.01em}
-.ssa-card-subtitle{margin:0;color:#64748b;font-size:12px;line-height:1.45}
-.ssa-card-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#475569}
-.ssa-card-icon svg{width:18px;height:18px}
-.ssa-form-section{margin:18px 0 11px;padding-top:14px;border-top:1px solid #eef2f7}
-.ssa-form-section:first-of-type{margin-top:0;padding-top:0;border-top:0}
-.ssa-form-section h3{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;font-weight:900}
-.ssa-form .ssa-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
-.ssa-form .ssa-row-general{display:grid;grid-template-columns:140px minmax(260px,1fr) 200px;gap:14px;align-items:start}
-.ssa-form .ssa-row-general .field,.ssa-form .ssa-row-period .field{min-width:0;margin-bottom:0}
-.ssa-form .ssa-row-period{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-.ssa-form .field{display:flex;flex-direction:column;gap:5px;min-width:180px;margin-bottom:11px}
-.ssa-form .field.grow{flex:1;min-width:280px}
-.ssa-form label{font-weight:800;color:#334155;font-size:11px;letter-spacing:.01em}
-.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form input[type=search],.ssa-form textarea,.ssa-form select{width:100%;height:auto;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.ssa-stack{display:grid;gap:16px;min-width:0}
+.ssa-card{min-width:0;margin:0;padding:22px;background:var(--ssa-card);border:1px solid var(--ssa-line);border-radius:var(--ssa-radius);box-shadow:var(--ssa-shadow)}
+.ssa-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 18px}
+.ssa-card-header h2{margin:0 0 4px;font-size:19px;line-height:1.2;color:#0f172a;letter-spacing:-.015em;font-weight:900}
+.ssa-card-subtitle{margin:0;color:#64748b;font-size:12px;line-height:1.5}
+.ssa-card-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);color:#4f46e5;border:1px solid #e0e7ff}
+.ssa-card-icon svg{width:19px;height:19px}
+.ssa-form-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.ssa-form-grid > .ssa-row{display:contents}
+.ssa-form-grid .field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0}
+.ssa-col-2{grid-column:span 2}
+.ssa-col-3{grid-column:span 3}
+.ssa-col-4{grid-column:span 4}
+.ssa-col-5{grid-column:span 5}
+.ssa-col-6{grid-column:span 6}
+.ssa-col-7{grid-column:span 7}
+.ssa-col-8{grid-column:span 8}
+.ssa-col-9{grid-column:span 9}
+.ssa-col-12{grid-column:1/-1}
+.ssa-form-section{grid-column:1/-1;margin:6px 0 -2px;padding-top:15px;border-top:1px solid #eef2f7}
+.ssa-form-section:first-child{margin-top:0;padding-top:0;border-top:0}
+.ssa-form-section h3{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#64748b;font-weight:900}
+.ssa-form label{font-weight:900;color:#334155;font-size:11px;letter-spacing:.01em}
+.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form input[type=search],.ssa-form textarea,.ssa-form select{
+  width:100%;height:auto;box-sizing:border-box;padding:10px 11px;border:1px solid #cbd5e1;border-radius:10px;
+  font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease
+}
 .ssa-form input:focus,.ssa-form textarea:focus,.ssa-form select:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
-.ssa-form textarea{resize:vertical;line-height:1.5}
-.ssa-hint{color:#64748b;font-size:11px;line-height:1.45;margin-top:3px}
-.ssa-form-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:14px;border-top:1px solid #eef2f7}
-.ssa-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
-.ssa-actions form{margin:0}
-.ssa-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1f2937;font-weight:800;font-size:12px;cursor:pointer;text-decoration:none;transition:background .15s ease,border-color .15s ease,transform .12s ease}
-.ssa-btn:hover{background:#f8fafc;border-color:#94a3b8}
-.ssa-btn.primary{background:var(--ssa-primary);border-color:var(--ssa-primary);color:#fff;box-shadow:0 8px 18px rgba(29,78,216,.18)}
-.ssa-btn.primary:hover{background:var(--ssa-primary-dark);border-color:var(--ssa-primary-dark);transform:translateY(-1px)}
-.ssa-btn.danger{background:#fff;border-color:#fca5a5;color:#b91c1c}
-.ssa-btn.danger:hover{background:#fef2f2;border-color:#f87171}
-.ssa-btn.sm{padding:5px 10px;font-size:11px;border-radius:7px}
-.ssa-alert{margin:0 0 14px;padding:12px 14px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:11px;font-size:12px;line-height:1.5}
-.ssa-add-participant{margin:0 0 18px;padding:14px;border:1px solid #dbe4f0;background:#f8fbff;border-radius:12px}
-.ssa-add-participant .ssa-row{margin-bottom:0;align-items:flex-start}
-.ssa-add-participant .field{margin-bottom:0}
-.ssa-user-picker{display:grid;gap:7px}
-.ssa-form select[size]{min-height:146px}
-.ssa-inline-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0}
-.ssa-inline-form select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff;color:#0f172a}
+.ssa-form textarea{resize:vertical;line-height:1.55}
+.ssa-form select[size]{min-height:152px}
+.ssa-hint{color:#64748b;font-size:11px;line-height:1.5;margin-top:2px}
+.ssa-form-actions{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px;padding-top:16px;border-top:1px solid #eef2f7}
+.ssa-field-action{justify-content:flex-end}
+.ssa-field-action .ssa-btn{width:100%}
+.ssa-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:1px solid #cbd5e1;
+  border-radius:10px;background:#fff;color:#1f2937;font-weight:900;font-size:12px;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease
+}
+.ssa-btn:hover{background:#f8fafc;border-color:#94a3b8;transform:translateY(-1px)}
+.ssa-btn.primary{background:linear-gradient(135deg,#2563eb,#4f46e5);border:0;color:#fff;box-shadow:0 10px 22px rgba(37,99,235,.22)}
+.ssa-btn.primary:hover{background:linear-gradient(135deg,#1d4ed8,#4338ca);box-shadow:0 14px 28px rgba(37,99,235,.28)}
+.ssa-btn.danger{background:#fff;border-color:#fda4af;color:#be123c}
+.ssa-btn.danger:hover{background:#fff1f2;border-color:#fb7185}
+.ssa-btn.sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.ssa-btn-icon{display:inline-flex;width:15px;height:15px}
+.ssa-btn-icon svg{width:15px;height:15px}
+.ssa-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.ssa-actions form{margin:0;min-width:0}
+.ssa-actions .ssa-btn{width:100%;justify-content:flex-start;text-align:left}
+.ssa-alert{margin:0 0 14px;padding:13px 15px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:12px;font-size:12px;line-height:1.55}
 .ssa-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.03em;white-space:nowrap}
 .ssa-badge.open{background:#dcfce7;color:#047857}
 .ssa-badge.upcoming{background:#e0f2fe;color:#0369a1}
@@ -131,45 +188,61 @@ $ssaAdminCss = <<<'SSA_CSS'
 .ssa-badge.odd{background:#ffedd5;color:#c2410c}
 .ssa-badge.hold{background:#e0f2fe;color:#0369a1}
 .ssa-badge.cancelled{background:#e2e8f0;color:#475569}
-.ssa-table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:13px}
-.ssa-table{width:100%;border-collapse:collapse;min-width:680px}
-.ssa-table th,.ssa-table td{padding:11px 12px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:middle}
-.ssa-table th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;background:#f8fafc;font-weight:900}
+.ssa-add-participant{margin:0 0 18px;padding:16px;border:1px solid #dbe4f0;background:#f8fbff;border-radius:14px}
+.ssa-add-participant .ssa-form-grid{gap:12px}
+.ssa-user-picker{display:grid;gap:8px}
+.ssa-table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:14px}
+.ssa-table{width:100%;border-collapse:collapse;min-width:720px}
+.ssa-table th,.ssa-table td{padding:12px 13px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:middle}
+.ssa-table th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;background:#f8fafc;font-weight:900;position:sticky;top:0;z-index:1}
 .ssa-table tbody tr:hover td{background:#fbfdff}
 .ssa-table tbody tr:last-child td{border-bottom:none}
-.ssa-person{display:flex;align-items:center;gap:10px;min-width:0}
-.ssa-avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-size:11px;font-weight:900;letter-spacing:.03em}
-.ssa-person-name{font-weight:800;color:#0f172a;line-height:1.25}
-.ssa-person-email{color:#64748b;font-size:11px;line-height:1.3;word-break:break-all}
-.ssa-pagination{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #eef2f7}
+.ssa-person{display:flex;align-items:center;gap:11px;min-width:0}
+.ssa-avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-size:11px;font-weight:900;letter-spacing:.03em;box-shadow:0 5px 12px rgba(37,99,235,.2)}
+.ssa-person-name{font-weight:900;color:#0f172a;line-height:1.25}
+.ssa-person-email{color:#64748b;font-size:11px;line-height:1.35;word-break:break-all}
+.ssa-inline-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0}
+.ssa-inline-form select{padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:#0f172a}
+.ssa-pagination{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid #eef2f7}
 .ssa-pagination-info{color:#64748b;font-size:12px}
 .ssa-pagination-info b{color:#0f172a}
 .ssa-pagination-links{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.ssa-page-btn{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:800}
+.ssa-page-btn{display:inline-flex;align-items:center;justify-content:center;min-width:33px;height:33px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;font-size:12px;font-weight:900}
 .ssa-page-btn:hover{background:#f8fafc;border-color:#94a3b8;color:#1d4ed8}
 .ssa-page-btn.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 5px 12px rgba(29,78,216,.2)}
-.ssa-page-ellipsis{color:#94a3b8;padding:0 3px;font-weight:800}
-.ssa-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;background:#f8fafc;text-align:center}
-.ssa-empty-event{border-color:#bfdbfe;background:#eff6ff;text-align:left}
-.ssa-diagnostics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-bottom:12px;color:#334155}
-.ssa-pre{margin:8px 0 0;padding:11px 13px;background:#0f172a;color:#e2e8f0;border-radius:9px;font-size:11px;line-height:1.55;max-height:180px;overflow:auto;white-space:pre-wrap}
-@media (max-width:1000px){.ssa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){
-  .ssa-wrap{padding:16px 0 30px}
-  .ssa-page-header{align-items:flex-start}
-  .ssa-page-title{font-size:25px}
-  .ssa-nav{align-items:stretch}
+.ssa-page-ellipsis{color:#94a3b8;padding:0 3px;font-weight:900}
+.ssa-empty{padding:24px;border:1px dashed #cbd5e1;border-radius:14px;color:#64748b;background:#f8fafc;text-align:center}
+.ssa-empty-event{border-color:#bfdbfe;background:#eff6ff;text-align:left;margin-bottom:16px}
+.ssa-empty-event h2{margin:0 0 6px;font-size:18px;color:#0f172a}
+.ssa-empty-event p{margin:0;color:#475569}
+.ssa-diagnostics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.ssa-diagnostics > div{padding:9px 10px;border-radius:10px;background:#f8fafc;border:1px solid #eef2f7;font-size:11px;color:#64748b;min-width:0}
+.ssa-diagnostics b{color:#0f172a}
+.ssa-pre{margin:8px 0 0;padding:12px 14px;background:#0b1220;color:#dbeafe;border-radius:10px;font-size:11px;line-height:1.6;max-height:190px;overflow:auto;white-space:pre-wrap}
+.ssa-pre + .ssa-pre{margin-top:10px}
+@media (max-width:1200px){
+  .ssa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ssa-diagnostics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .ssa-hero{padding:22px;align-items:flex-start}
+  .ssa-hero-side{width:100%}
+  .ssa-page-title{font-size:28px}
+  .ssa-toolbar{align-items:stretch}
   .ssa-tabs{width:100%}
   .ssa-tabs a{flex:1;justify-content:center}
   .ssa-yearbar{width:100%}
   .ssa-yearbar form{width:100%}
-  .ssa-grid{grid-template-columns:1fr}
+  .ssa-stats{grid-template-columns:1fr}
   .ssa-card{padding:17px}
   .ssa-card-header{gap:10px}
-  .ssa-form .field,.ssa-form .field.grow{min-width:100%}
-  .ssa-form .ssa-row-general,.ssa-form .ssa-row-period{grid-template-columns:1fr}
+  .ssa-form-grid{grid-template-columns:1fr}
+  .ssa-form-grid .ssa-col-2,.ssa-form-grid .ssa-col-3,.ssa-form-grid .ssa-col-4,
+  .ssa-form-grid .ssa-col-5,.ssa-form-grid .ssa-col-6,.ssa-form-grid .ssa-col-7,
+  .ssa-form-grid .ssa-col-8,.ssa-form-grid .ssa-col-9,.ssa-form-grid .ssa-col-12{grid-column:1/-1}
+  .ssa-actions{grid-template-columns:1fr}
   .ssa-diagnostics{grid-template-columns:1fr 1fr}
-  .ssa-pagination{align-items:flex-start}
+  .ssa-table{min-width:720px}
   .ssa-participants-table{min-width:0}
   .ssa-participants-table th:nth-child(3),
   .ssa-participants-table td:nth-child(3),
@@ -178,7 +251,16 @@ $ssaAdminCss = <<<'SSA_CSS'
   .ssa-inline-form{flex-wrap:nowrap}
   .ssa-inline-form select{max-width:112px}
 }
-@media (max-width:480px){.ssa-diagnostics{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .ssa-wrap{padding:0 0 30px}
+  .ssa-hero{padding:19px;border-radius:20px}
+  .ssa-hero-main{gap:13px}
+  .ssa-hero-icon{flex:0 0 46px;width:46px;height:46px;border-radius:14px}
+  .ssa-hero-icon svg{width:23px;height:23px}
+  .ssa-page-title{font-size:24px}
+  .ssa-diagnostics{grid-template-columns:1fr}
+  .ssa-pagination{align-items:flex-start}
+}
 
 SSA_CSS;
 
@@ -210,6 +292,14 @@ function ssa_icon(string $name): string
     if ($icons === null) {
         $icons = [
             'status' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.2 2.2 4.8-5.2"/></svg>',
+            'sparkles' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z"/><path d="m19 14 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 14Z"/><path d="m5 13 .7 1.6L7.5 16l-1.8.7L5 18.5l-.7-1.8L2.5 16l1.8-.4L5 13Z"/></svg>',
+            'refresh' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M3 21v-5h5"/><path d="M21 3v5h-5"/></svg>',
+            'send' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
+            'check' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>',
+            'mail' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+            'shield' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
+            'clock' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+            'chart' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m8 16 3-4 3 2 5-7"/></svg>',
             'users' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
             'gift' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v9h14v-9"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg>',
             'calendar' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
@@ -418,19 +508,22 @@ if ($notice !== '') {
 ?>
 <style><?= $ssaAdminCss ?></style>
 <div class="ssa-wrap">
-    <header class="ssa-page-header">
-        <div>
-            <span class="ssa-eyebrow">Servicii → Secret Santa</span>
-            <h1 class="ssa-page-title">Secret Santa</h1>
-            <p class="ssa-page-subtitle">Configurarea evenimentului și gestionarea participanților</p>
+    <header class="ssa-hero">
+        <div class="ssa-hero-main">
+            <span class="ssa-hero-icon"><?= ssa_icon('sparkles') ?></span>
+            <div>
+                <span class="ssa-eyebrow">Servicii → Secret Santa</span>
+                <h1 class="ssa-page-title">Panou Secret Santa</h1>
+                <p class="ssa-page-subtitle">Configurează evenimentul, urmărește participanții și trimite notificările dintr-un singur loc.</p>
+            </div>
         </div>
-        <div class="ssa-page-year">
-            <span>Anul</span>
-            <strong><?= (int) $year ?></strong>
+        <div class="ssa-hero-side">
+            <div class="ssa-hero-year"><span>Anul activ</span><strong><?= (int) $year ?></strong></div>
+            <div class="ssa-hero-state"><span class="ssa-dot <?= $event ? '' : 'muted' ?>"></span><?= ssa_h($event ? EventService::statusLabel($state) : 'Fără eveniment') ?></div>
         </div>
     </header>
 
-    <div class="ssa-nav">
+    <div class="ssa-toolbar">
         <div class="ssa-tabs">
             <a href="<?= ssa_h(ssa_url('event', $year)) ?>" class="<?= $tab === 'event' ? 'active' : '' ?>">
                 <span class="ssa-tab-icon"><?= ssa_icon('settings') ?></span> Setări
@@ -474,7 +567,7 @@ if ($notice !== '') {
             <p>Poți crea evenimentul cu perioada implicită <b>01.12.<?= (int) $year ?> – 31.12.<?= (int) $year ?></b>. După creare poți modifica toate detaliile.</p>
         </div>
     <?php else: ?>
-        <div class="ssa-grid">
+        <div class="ssa-stats">
             <div class="ssa-stat">
                 <span class="ssa-stat-icon"><?= ssa_icon('status') ?></span>
                 <div class="ssa-stat-body">
@@ -510,6 +603,7 @@ if ($notice !== '') {
         </div>
     <?php endif; ?>
 
+    <div class="ssa-stack">
     <div class="ssa-card">
         <div class="ssa-card-header">
             <div>
@@ -523,39 +617,40 @@ if ($notice !== '') {
             <input type="hidden" name="ss_action" value="save_event">
             <input type="hidden" name="EVENT_ID" value="<?= $event ? (int) $event['ID'] : 0 ?>">
 
+            <div class="ssa-form-grid">
             <div class="ssa-form-section"><h3>Informații generale</h3></div>
             <div class="ssa-row ssa-row-general">
-                <div class="field">
+                <div class="field ssa-col-2">
                     <label>Anul</label>
                     <input type="number" name="YEAR" min="2000" max="2100" value="<?= (int) ($event['EVENT_YEAR'] ?? $defaults['YEAR']) ?>" required>
                 </div>
-                <div class="field">
+                <div class="field ssa-col-6">
                     <label>Titlul evenimentului</label>
                     <input type="text" name="TITLE" value="<?= ssa_h($event['TITLE'] ?? $defaults['TITLE']) ?>" required>
                 </div>
-                <div class="field">
+                <div class="field ssa-col-4">
                     <label>Buget recomandat</label>
                     <input type="text" name="BUDGET" value="<?= ssa_h($event['BUDGET'] ?? '') ?>" placeholder="ex. 200 MDL">
                 </div>
             </div>
 
             <div class="ssa-form-section"><h3>Descriere</h3></div>
-            <div class="field">
+            <div class="field ssa-col-12">
                 <label>Descrierea evenimentului</label>
                 <textarea name="DESCRIPTION" rows="4" placeholder="Textul afișat pe pagina publică și în notificarea de repartizare."><?= ssa_h($event['DESCRIPTION'] ?? $defaults['DESCRIPTION']) ?></textarea>
             </div>
 
             <div class="ssa-form-section"><h3>Perioada de înscriere</h3></div>
             <div class="ssa-row ssa-row-period">
-                <div class="field">
+                <div class="field ssa-col-4">
                     <label>Începutul înscrierii</label>
                     <input type="date" name="REG_START" value="<?= ssa_h($event ? EventService::dateString($event['REG_START']) : $defaults['REG_START']) ?>" required>
                 </div>
-                <div class="field">
+                <div class="field ssa-col-4">
                     <label>Sfârșitul înscrierii</label>
                     <input type="date" name="REG_END" value="<?= ssa_h($event ? EventService::dateString($event['REG_END']) : $defaults['REG_END']) ?>" required>
                 </div>
-                <div class="field">
+                <div class="field ssa-col-4">
                     <label>Ora limită în ultima zi</label>
                     <input type="time" name="REG_END_TIME" value="<?= ssa_h($event ? (string) $event['REG_END_TIME'] : $defaults['REG_END_TIME']) ?>" required>
                 </div>
@@ -563,24 +658,25 @@ if ($notice !== '') {
 
             <div class="ssa-form-section"><h3>Ziua evenimentului</h3></div>
             <div class="ssa-row">
-                <div class="field">
+                <div class="field ssa-col-4">
                     <label>Ziua evenimentului (opțional)</label>
                     <input type="date" name="EVENT_DATE" value="<?= ssa_h($event && $event['EVENT_DATE'] ? EventService::dateString($event['EVENT_DATE']) : '') ?>">
                     <div class="ssa-hint">Pe această dată se trimite notificarea cu detaliile de mai jos. Recomandat după sfârșitul perioadei de înscriere.</div>
                 </div>
             </div>
 
-            <div class="field">
+            <div class="field ssa-col-8">
                 <label>Detalii ziua evenimentului</label>
                 <textarea name="EVENT_DETAILS" rows="6" placeholder="Data, ora, locația unde ne adunăm și alte detalii utile."><?= ssa_h($event['EVENT_DETAILS'] ?? '') ?></textarea>
                 <div class="ssa-hint">Textul este trimis participanților pe data evenimentului, la ora configurată în setările modulului.</div>
             </div>
 
-            <div class="ssa-form-actions">
-                <button class="ssa-btn primary" type="submit"><?= $event ? 'Salvează modificările' : 'Creează evenimentul' ?></button>
+            <div class="ssa-form-actions ssa-col-12">
+                <button class="ssa-btn primary" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('check') ?></span> <?= $event ? 'Salvează modificările' : 'Creează evenimentul' ?></button>
                 <?php if ($event): ?>
                     <span class="ssa-muted">Stare curentă: <?= ssa_h(EventService::statusLabel($state)) ?></span>
                 <?php endif; ?>
+            </div>
             </div>
         </form>
     </div>
@@ -590,7 +686,7 @@ if ($notice !== '') {
             <div class="ssa-card-header">
                 <div>
                     <h2>Repartizare</h2>
-                    <p class="ssa-card-subtitle">Perechi random, număr par de participanți, notificări pe portal.</p>
+                    <p class="ssa-card-subtitle">Perechi random, număr par de participanți, notificări pe portal și email.</p>
                 </div>
                 <span class="ssa-card-icon"><?= ssa_icon('gift') ?></span>
             </div>
@@ -606,7 +702,7 @@ if ($notice !== '') {
                         <?= bitrix_sessid_post() ?>
                         <input type="hidden" name="ss_action" value="reopen_voting">
                         <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                        <button class="ssa-btn primary" type="submit">Redeschide votarea</button>
+                        <button class="ssa-btn primary" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('refresh') ?></span> Redeschide votarea</button>
                     </form>
                 <?php endif; ?>
 
@@ -614,7 +710,7 @@ if ($notice !== '') {
                     <?= bitrix_sessid_post() ?>
                     <input type="hidden" name="ss_action" value="finalize">
                     <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                    <button class="ssa-btn primary" type="submit">Finalizează repartizarea acum</button>
+                    <button class="ssa-btn primary" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('gift') ?></span> Finalizează repartizarea acum</button>
                 </form>
 
                 <?php if ((int) $counts['assigned'] > 0): ?>
@@ -622,7 +718,7 @@ if ($notice !== '') {
                         <?= bitrix_sessid_post() ?>
                         <input type="hidden" name="ss_action" value="reset_draw">
                         <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                        <button class="ssa-btn danger" type="submit">Șterge repartizarea (pentru corecturi)</button>
+                        <button class="ssa-btn danger" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('x') ?></span> Șterge repartizarea (pentru corecturi)</button>
                     </form>
                 <?php endif; ?>
 
@@ -630,20 +726,20 @@ if ($notice !== '') {
                     <?= bitrix_sessid_post() ?>
                     <input type="hidden" name="ss_action" value="notify_assignments">
                     <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                    <button class="ssa-btn" type="submit">Retrimite notificările netrimise</button>
+                    <button class="ssa-btn" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('send') ?></span> Retrimite notificările netrimise</button>
                 </form>
 
                 <form method="post">
                     <?= bitrix_sessid_post() ?>
                     <input type="hidden" name="ss_action" value="notify_event_day">
                     <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                    <button class="ssa-btn" type="submit">Trimite notificarea zilei evenimentului acum</button>
+                    <button class="ssa-btn" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('calendar') ?></span> Trimite notificarea zilei evenimentului acum</button>
                 </form>
 
                 <form method="post">
                     <?= bitrix_sessid_post() ?>
                     <input type="hidden" name="ss_action" value="test_notification">
-                    <button class="ssa-btn" type="submit">Trimite notificare de test</button>
+                    <button class="ssa-btn" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('mail') ?></span> Trimite notificare de test</button>
                 </form>
             </div>
             <div class="ssa-hint">
@@ -678,9 +774,10 @@ if ($notice !== '') {
             <?php endif; ?>
         </div>
     <?php endif; ?>
+    </div>
 
 <?php elseif ($tab === 'participants'): ?>
-    <div class="ssa-grid">
+    <div class="ssa-stats">
         <div class="ssa-stat">
             <span class="ssa-stat-icon"><?= ssa_icon('users') ?></span>
             <div class="ssa-stat-body"><div class="lbl">Răspunsuri</div><div class="val"><?= (int) $counts['total'] ?></div></div>
@@ -699,11 +796,12 @@ if ($notice !== '') {
         </div>
     </div>
 
+    <div class="ssa-stack">
     <div class="ssa-card">
         <div class="ssa-card-header">
             <div>
-                <h2>Participanți — <?= (int) $year ?></h2>
-                <p class="ssa-card-subtitle">Voturile utilizatorilor, cu posibilitatea de corectare din partea administratorului.</p>
+                <h2>Adaugă sau corectează voturi</h2>
+                <p class="ssa-card-subtitle">Caută un utilizator și setează votul pentru anul <?= (int) $year ?>.</p>
             </div>
             <span class="ssa-card-icon"><?= ssa_icon('users') ?></span>
         </div>
@@ -752,8 +850,8 @@ if ($notice !== '') {
                         <?= bitrix_sessid_post() ?>
                         <input type="hidden" name="ss_action" value="set_participant">
                         <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                        <div class="ssa-row">
-                            <div class="field grow">
+                        <div class="ssa-form-grid">
+                            <div class="field ssa-col-6">
                                 <label for="ssa-user-search">Adaugă sau modifică un utilizator</label>
                                 <div class="ssa-user-picker">
                                     <input type="search" id="ssa-user-search" class="ssa-user-search" placeholder="Caută după nume sau email..." autocomplete="off">
@@ -772,15 +870,15 @@ if ($notice !== '') {
                                 </div>
                                 <div class="ssa-hint">Tastați în câmpul de căutare pentru a filtra lista.</div>
                             </div>
-                            <div class="field">
+                            <div class="field ssa-col-3">
                                 <label>Vot</label>
                                 <select name="PARTICIPATES">
                                     <option value="Y">Participă</option>
                                     <option value="N">Nu participă</option>
                                 </select>
                             </div>
-                            <div class="field" style="justify-content:flex-end;">
-                                <button class="ssa-btn primary" type="submit">Salvează votul</button>
+                            <div class="field ssa-col-3 ssa-field-action">
+                                <button class="ssa-btn primary" type="submit"><span class="ssa-btn-icon"><?= ssa_icon('check') ?></span> Salvează votul</button>
                             </div>
                         </div>
                     </form>
@@ -806,6 +904,16 @@ if ($notice !== '') {
                     </script>
                 <?php endif; ?>
             <?php endif; ?>
+        </div>
+
+        <div class="ssa-card">
+            <div class="ssa-card-header">
+                <div>
+                    <h2>Lista participanților — <?= (int) $year ?></h2>
+                    <p class="ssa-card-subtitle">Răspunsurile înregistrate, starea notificărilor și paginarea.</p>
+                </div>
+                <span class="ssa-card-icon"><?= ssa_icon('chart') ?></span>
+            </div>
 
             <?php
             $perPage = 20;
@@ -905,6 +1013,7 @@ if ($notice !== '') {
                 </div>
             <?php endif; ?>
         <?php endif; ?>
+    </div>
     </div>
 <?php endif; ?>
 </div>
