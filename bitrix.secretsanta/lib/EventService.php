@@ -387,6 +387,48 @@ class EventService
     }
 
     /**
+     * Paginated participant list for the admin table.
+     *
+     * @return array{rows:array<int,array<string,mixed>>,total:int,page:int,pages:int,perPage:int,from:int,to:int}
+     */
+    public static function participantsPage(int $eventId, int $page = 1, int $perPage = 20, bool $onlyParticipating = false): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $connection = Application::getConnection();
+
+        $where = 'EVENT_ID = '.$eventId;
+        if ($onlyParticipating) {
+            $where .= " AND PARTICIPATES = 'Y'";
+        }
+
+        $total = (int) $connection->queryScalar(
+            'SELECT COUNT(*) FROM b_bitrix_secretsanta_participant WHERE '.$where
+        );
+        $pages = max(1, (int) ceil($total / $perPage));
+        if ($page > $pages) {
+            $page = $pages;
+        }
+
+        $offset = ($page - 1) * $perPage;
+        $rows = $connection->query(
+            'SELECT * FROM b_bitrix_secretsanta_participant WHERE '.$where
+            .' ORDER BY PARTICIPATES DESC, UPDATED_AT DESC, ID ASC'
+            .' LIMIT '.$offset.', '.$perPage
+        )->fetchAll() ?: [];
+
+        return [
+            'rows' => $rows,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'perPage' => $perPage,
+            'from' => $total > 0 ? $offset + 1 : 0,
+            'to' => min($total, $offset + count($rows)),
+        ];
+    }
+
+    /**
      * @return array<int,array<string,mixed>>
      */
     public static function assignments(int $eventId): array

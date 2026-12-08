@@ -42,11 +42,43 @@ function ssa_url(string $tab, int $year): string
         .'&year='.$year.'&lang='.urlencode((string) LANGUAGE_ID);
 }
 
-function ssa_redirect(string $tab, int $year, string $type, string $message): void
+function ssa_redirect(string $tab, int $year, string $type, string $message, ?int $page = null): void
 {
     $_SESSION['SECRETSANTA_ADMIN_FLASH'] = ['type' => $type, 'message' => $message];
-    LocalRedirect(ssa_url($tab, $year));
+    $url = ssa_url($tab, $year);
+    if ($tab === 'participants' && $page !== null) {
+        $url .= '&page='.max(1, $page);
+    }
+    LocalRedirect($url);
     exit;
+}
+
+function ssa_icon(string $name): string
+{
+    static $icons = null;
+    if ($icons === null) {
+        $icons = [
+            'status' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.2 2.2 4.8-5.2"/></svg>',
+            'users' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+            'gift' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v9h14v-9"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg>',
+            'calendar' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
+            'x' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+            'settings' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2v-.48a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.4 15a1.7 1.7 0 0 0-1.56-1.03H7v-2h.84A1.7 1.7 0 0 0 9.4 10.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 13.4 6.4V6h2v.4a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 20.6 12H21v2h-.4A1.7 1.7 0 0 0 19.4 15Z"/></svg>',
+        ];
+    }
+
+    return $icons[$name] ?? '';
+}
+
+function ssa_initials(string $name): string
+{
+    $parts = preg_split('/\s+/u', trim($name)) ?: [];
+    $initials = '';
+    foreach (array_slice($parts, 0, 2) as $part) {
+        $initials .= mb_substr($part, 0, 1);
+    }
+
+    return mb_strtoupper($initials !== '' ? $initials : '?');
 }
 
 function ssa_datetime(?string $value): string
@@ -71,6 +103,8 @@ $year = (int) ($_GET['year'] ?? 0);
 if ($year < 2000 || $year > 2100) {
     $year = Settings::currentYear();
 }
+
+$page = max(1, (int) ($_GET['page'] ?? 1));
 
 $notice = '';
 $error = '';
@@ -131,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! empty($_POST['ss_action'])) {
                 $participantUserId = (int) ($_POST['USER_ID'] ?? 0);
                 $choice = is_string($_POST['PARTICIPATES'] ?? '') ? (string) $_POST['PARTICIPATES'] : 'Y';
                 $result = EventService::adminSetParticipant($eventId, $participantUserId, $choice);
-                ssa_redirect('participants', $year, $result['ok'] ? 'ok' : 'error', $result['message']);
+                ssa_redirect('participants', $year, $result['ok'] ? 'ok' : 'error', $result['message'], $page);
                 break;
 
             case 'notify_assignments':
@@ -207,26 +241,44 @@ if ($notice !== '') {
 ?>
 <style><?= $ssaAdminCss ?></style>
 <div class="ssa-wrap">
-    <div class="ssa-tabs">
-        <a href="<?= ssa_h(ssa_url('event', $year)) ?>" class="<?= $tab === 'event' ? 'active' : '' ?>">Setări</a>
-        <a href="<?= ssa_h(ssa_url('participants', $year)) ?>" class="<?= $tab === 'participants' ? 'active' : '' ?>">Participanți</a>
-    </div>
+    <header class="ssa-page-header">
+        <div>
+            <span class="ssa-eyebrow">Servicii → Secret Santa</span>
+            <h1 class="ssa-page-title">Secret Santa</h1>
+            <p class="ssa-page-subtitle">Configurarea evenimentului și gestionarea participanților</p>
+        </div>
+        <div class="ssa-page-year">
+            <span>Anul</span>
+            <strong><?= (int) $year ?></strong>
+        </div>
+    </header>
 
-    <div class="ssa-yearbar">
-        <form method="get" action="/bitrix/admin/bitrix_secretsanta_admin.php">
-            <input type="hidden" name="tab" value="<?= ssa_h($tab) ?>">
-            <input type="hidden" name="lang" value="<?= ssa_h(LANGUAGE_ID) ?>">
-            <label for="ssa-year">Anul evenimentului:</label>
-            <input id="ssa-year" type="number" name="year" min="2000" max="2100" value="<?= (int) $year ?>">
-            <button class="ssa-btn" type="submit">Încarcă</button>
-            <?php if ($years !== []): ?>
-                <span class="ssa-muted">Ani existenți:
-                    <?php foreach ($years as $existingYear): ?>
-                        <a href="<?= ssa_h(ssa_url($tab, (int) $existingYear)) ?>"><?= (int) $existingYear ?></a>
-                    <?php endforeach; ?>
-                </span>
-            <?php endif; ?>
-        </form>
+    <div class="ssa-nav">
+        <div class="ssa-tabs">
+            <a href="<?= ssa_h(ssa_url('event', $year)) ?>" class="<?= $tab === 'event' ? 'active' : '' ?>">
+                <span class="ssa-tab-icon"><?= ssa_icon('settings') ?></span> Setări
+            </a>
+            <a href="<?= ssa_h(ssa_url('participants', $year)) ?>" class="<?= $tab === 'participants' ? 'active' : '' ?>">
+                <span class="ssa-tab-icon"><?= ssa_icon('users') ?></span> Participanți
+            </a>
+        </div>
+
+        <div class="ssa-yearbar">
+            <form method="get" action="/bitrix/admin/bitrix_secretsanta_admin.php">
+                <input type="hidden" name="tab" value="<?= ssa_h($tab) ?>">
+                <input type="hidden" name="lang" value="<?= ssa_h(LANGUAGE_ID) ?>">
+                <label for="ssa-year">Anul:</label>
+                <input id="ssa-year" type="number" name="year" min="2000" max="2100" value="<?= (int) $year ?>">
+                <button class="ssa-btn" type="submit">Încarcă</button>
+                <?php if ($years !== []): ?>
+                    <span class="ssa-year-list">
+                        <?php foreach ($years as $existingYear): ?>
+                            <a href="<?= ssa_h(ssa_url($tab, (int) $existingYear)) ?>" class="ssa-year-chip <?= (int) $existingYear === (int) $year ? 'active' : '' ?>"><?= (int) $existingYear ?></a>
+                        <?php endforeach; ?>
+                    </span>
+                <?php endif; ?>
+            </form>
+        </div>
     </div>
 
 <?php if ($tab === 'event'): ?>
@@ -238,30 +290,48 @@ if ($notice !== '') {
     <?php else: ?>
         <div class="ssa-grid">
             <div class="ssa-stat">
-                <div class="lbl">Stare</div>
-                <div class="val"><span class="ssa-badge <?= ssa_h($state) ?>"><?= ssa_h(EventService::statusLabel($state)) ?></span></div>
-                <div class="ssa-muted"><?= ssa_h(EventService::periodLabel($event)) ?></div>
+                <span class="ssa-stat-icon"><?= ssa_icon('status') ?></span>
+                <div class="ssa-stat-body">
+                    <div class="lbl">Stare</div>
+                    <div class="val"><span class="ssa-badge <?= ssa_h($state) ?>"><?= ssa_h(EventService::statusLabel($state)) ?></span></div>
+                    <div class="ssa-muted"><?= ssa_h(EventService::periodLabel($event)) ?></div>
+                </div>
             </div>
             <div class="ssa-stat">
-                <div class="lbl">Participanți</div>
-                <div class="val"><?= (int) $counts['yes'] ?></div>
-                <div class="ssa-muted"><?= (int) $counts['no'] ?> au refuzat · <?= (int) $counts['total'] ?> răspunsuri</div>
+                <span class="ssa-stat-icon"><?= ssa_icon('users') ?></span>
+                <div class="ssa-stat-body">
+                    <div class="lbl">Participanți</div>
+                    <div class="val"><?= (int) $counts['yes'] ?></div>
+                    <div class="ssa-muted"><?= (int) $counts['no'] ?> au refuzat · <?= (int) $counts['total'] ?> răspunsuri</div>
+                </div>
             </div>
             <div class="ssa-stat">
-                <div class="lbl">Repartizare</div>
-                <div class="val"><?= (int) $counts['assigned'] ?></div>
-                <div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div>
+                <span class="ssa-stat-icon"><?= ssa_icon('gift') ?></span>
+                <div class="ssa-stat-body">
+                    <div class="lbl">Repartizare</div>
+                    <div class="val"><?= (int) $counts['assigned'] ?></div>
+                    <div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div>
+                </div>
             </div>
             <div class="ssa-stat">
-                <div class="lbl">Ziua evenimentului</div>
-                <div class="val"><?= $event['EVENT_DATE'] ? ssa_h(EventService::formatDate(EventService::dateString($event['EVENT_DATE']))) : '—' ?></div>
-                <div class="ssa-muted"><?= $event['EVENT_DATE'] ? 'notificare la '.ssa_h(Settings::eventNotifyTime()) : 'necompletată' ?></div>
+                <span class="ssa-stat-icon"><?= ssa_icon('calendar') ?></span>
+                <div class="ssa-stat-body">
+                    <div class="lbl">Ziua evenimentului</div>
+                    <div class="val"><?= $event['EVENT_DATE'] ? ssa_h(EventService::formatDate(EventService::dateString($event['EVENT_DATE']))) : '—' ?></div>
+                    <div class="ssa-muted"><?= $event['EVENT_DATE'] ? 'notificare la '.ssa_h(Settings::eventNotifyTime()) : 'necompletată' ?></div>
+                </div>
             </div>
         </div>
     <?php endif; ?>
 
     <div class="ssa-card">
-        <h2><?= $event ? 'Detaliile evenimentului' : 'Creează evenimentul' ?></h2>
+        <div class="ssa-card-header">
+            <div>
+                <h2><?= $event ? 'Detaliile evenimentului' : 'Creează evenimentul' ?></h2>
+                <p class="ssa-card-subtitle">Titlul, descrierea, perioada de înscriere și detaliile zilei evenimentului.</p>
+            </div>
+            <span class="ssa-card-icon"><?= ssa_icon('settings') ?></span>
+        </div>
         <form method="post" class="ssa-form">
             <?= bitrix_sessid_post() ?>
             <input type="hidden" name="ss_action" value="save_event">
@@ -327,7 +397,13 @@ if ($notice !== '') {
 
     <?php if ($event): ?>
         <div class="ssa-card">
-            <h2>Repartizare</h2>
+            <div class="ssa-card-header">
+                <div>
+                    <h2>Repartizare</h2>
+                    <p class="ssa-card-subtitle">Perechi random, număr par de participanți, notificări pe portal.</p>
+                </div>
+                <span class="ssa-card-icon"><?= ssa_icon('gift') ?></span>
+            </div>
             <?php if (in_array((string) $event['STATUS'], [EventService::STATUS_INSUFFICIENT, EventService::STATUS_ODD, EventService::STATUS_HOLD], true)): ?>
                 <div class="ssa-alert">
                     Evenimentul nu este în stare de vot. Dacă ați setat o perioadă de înscriere curentă,
@@ -388,7 +464,13 @@ if ($notice !== '') {
         </div>
 
         <div class="ssa-card">
-            <h2>Diagnostic</h2>
+            <div class="ssa-card-header">
+                <div>
+                    <h2>Diagnostic</h2>
+                    <p class="ssa-card-subtitle">Starea modulelor, tabelelor și ultimele notificări.</p>
+                </div>
+                <span class="ssa-card-icon"><?= ssa_icon('status') ?></span>
+            </div>
             <?php $diagnostics = Schema::ensureUpToDate(); ?>
             <div class="ssa-diagnostics">
                 <div>im: <b><?= Loader::includeModule('im') ? 'da' : 'nu' ?></b></div>
@@ -407,14 +489,32 @@ if ($notice !== '') {
 
 <?php elseif ($tab === 'participants'): ?>
     <div class="ssa-grid">
-        <div class="ssa-stat"><div class="lbl">Răspunsuri</div><div class="val"><?= (int) $counts['total'] ?></div></div>
-        <div class="ssa-stat good"><div class="lbl">Participă</div><div class="val"><?= (int) $counts['yes'] ?></div></div>
-        <div class="ssa-stat bad"><div class="lbl">Nu participă</div><div class="val"><?= (int) $counts['no'] ?></div></div>
-        <div class="ssa-stat"><div class="lbl">Repartizare</div><div class="val"><?= (int) $counts['assigned'] ?></div><div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div></div>
+        <div class="ssa-stat">
+            <span class="ssa-stat-icon"><?= ssa_icon('users') ?></span>
+            <div class="ssa-stat-body"><div class="lbl">Răspunsuri</div><div class="val"><?= (int) $counts['total'] ?></div></div>
+        </div>
+        <div class="ssa-stat good">
+            <span class="ssa-stat-icon"><?= ssa_icon('status') ?></span>
+            <div class="ssa-stat-body"><div class="lbl">Participă</div><div class="val"><?= (int) $counts['yes'] ?></div></div>
+        </div>
+        <div class="ssa-stat bad">
+            <span class="ssa-stat-icon"><?= ssa_icon('x') ?></span>
+            <div class="ssa-stat-body"><div class="lbl">Nu participă</div><div class="val"><?= (int) $counts['no'] ?></div></div>
+        </div>
+        <div class="ssa-stat">
+            <span class="ssa-stat-icon"><?= ssa_icon('gift') ?></span>
+            <div class="ssa-stat-body"><div class="lbl">Repartizare</div><div class="val"><?= (int) $counts['assigned'] ?></div><div class="ssa-muted"><?= (int) $counts['notified'] ?> notificate</div></div>
+        </div>
     </div>
 
     <div class="ssa-card">
-        <h2>Participanți — <?= (int) $year ?></h2>
+        <div class="ssa-card-header">
+            <div>
+                <h2>Participanți — <?= (int) $year ?></h2>
+                <p class="ssa-card-subtitle">Voturile utilizatorilor, cu posibilitatea de corectare din partea administratorului.</p>
+            </div>
+            <span class="ssa-card-icon"><?= ssa_icon('users') ?></span>
+        </div>
         <?php if (! $event): ?>
             <div class="ssa-empty">Nu există eveniment pentru acest an.</div>
         <?php else: ?>
@@ -477,53 +577,102 @@ if ($notice !== '') {
                 <?php endif; ?>
             <?php endif; ?>
 
-            <?php $participants = EventService::participants((int) $event['ID']); ?>
+            <?php
+            $perPage = 20;
+            $participantsPage = EventService::participantsPage((int) $event['ID'], $page, $perPage);
+            $page = $participantsPage['page'];
+            $participants = $participantsPage['rows'];
+            ?>
             <?php if ($participants === []): ?>
                 <div class="ssa-empty">Niciun utilizator nu a răspuns încă.</div>
             <?php else: ?>
-                <table class="ssa-table">
-                    <thead>
-                    <tr>
-                        <th>Utilizator</th>
-                        <th>Email</th>
-                        <th>Vot</th>
-                        <th>Actualizat</th>
-                        <th>Notificare eveniment</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($participants as $participant): ?>
-                        <?php $user = Notifier::user((int) $participant['USER_ID']); ?>
+                <div class="ssa-table-wrap">
+                    <table class="ssa-table ssa-participants-table">
+                        <thead>
                         <tr>
-                            <td><?= ssa_h(Notifier::userName($user)) ?> <span class="ssa-muted">#<?= (int) $participant['USER_ID'] ?></span></td>
-                            <td><?= ssa_h((string) ($user['EMAIL'] ?? '')) ?></td>
-                            <td>
-                                <?php if ($isDrawn): ?>
-                                    <?php if ((string) $participant['PARTICIPATES'] === 'Y'): ?>
-                                        <span class="ssa-badge open">Participă</span>
-                                    <?php else: ?>
-                                        <span class="ssa-badge insufficient">Nu participă</span>
-                                    <?php endif; ?>
-                                <?php else: ?>
-                                    <form method="post" class="ssa-inline-form">
-                                        <?= bitrix_sessid_post() ?>
-                                        <input type="hidden" name="ss_action" value="set_participant">
-                                        <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
-                                        <input type="hidden" name="USER_ID" value="<?= (int) $participant['USER_ID'] ?>">
-                                        <select name="PARTICIPATES">
-                                            <option value="Y" <?= (string) $participant['PARTICIPATES'] === 'Y' ? 'selected' : '' ?>>Participă</option>
-                                            <option value="N" <?= (string) $participant['PARTICIPATES'] === 'N' ? 'selected' : '' ?>>Nu participă</option>
-                                        </select>
-                                        <button class="ssa-btn sm" type="submit">Salvează</button>
-                                    </form>
-                                <?php endif; ?>
-                            </td>
-                            <td><?= ssa_h(ssa_datetime((string) $participant['UPDATED_AT'])) ?></td>
-                            <td><?= (string) $participant['EVENT_NOTIFIED'] === 'Y' ? 'trimisă' : '—' ?></td>
+                            <th>Participant</th>
+                            <th>Vot</th>
+                            <th>Actualizat</th>
+                            <th>Notificare</th>
                         </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($participants as $participant): ?>
+                            <?php
+                            $user = Notifier::user((int) $participant['USER_ID']);
+                            $displayName = Notifier::userName($user);
+                            $email = trim((string) ($user['EMAIL'] ?? ''));
+                            ?>
+                            <tr>
+                                <td>
+                                    <div class="ssa-person">
+                                        <span class="ssa-avatar"><?= ssa_h(ssa_initials($displayName)) ?></span>
+                                        <div>
+                                            <div class="ssa-person-name"><?= ssa_h($displayName) ?></div>
+                                            <div class="ssa-person-email"><?= ssa_h($email !== '' ? $email : '#'.(int) $participant['USER_ID']) ?></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <?php if ($isDrawn): ?>
+                                        <?php if ((string) $participant['PARTICIPATES'] === 'Y'): ?>
+                                            <span class="ssa-badge open">Participă</span>
+                                        <?php else: ?>
+                                            <span class="ssa-badge insufficient">Nu participă</span>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <form method="post" class="ssa-inline-form">
+                                            <?= bitrix_sessid_post() ?>
+                                            <input type="hidden" name="ss_action" value="set_participant">
+                                            <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
+                                            <input type="hidden" name="USER_ID" value="<?= (int) $participant['USER_ID'] ?>">
+                                            <select name="PARTICIPATES">
+                                                <option value="Y" <?= (string) $participant['PARTICIPATES'] === 'Y' ? 'selected' : '' ?>>Participă</option>
+                                                <option value="N" <?= (string) $participant['PARTICIPATES'] === 'N' ? 'selected' : '' ?>>Nu participă</option>
+                                            </select>
+                                            <button class="ssa-btn sm" type="submit">Salvează</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= ssa_h(ssa_datetime((string) $participant['UPDATED_AT'])) ?></td>
+                                <td><?= (string) $participant['EVENT_NOTIFIED'] === 'Y' ? '<span class="ssa-badge open">trimisă</span>' : '<span class="ssa-badge closed">în așteptare</span>' ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <?php
+                $startPage = max(1, $page - 2);
+                $endPage = min($participantsPage['pages'], $page + 2);
+                ?>
+                <div class="ssa-pagination">
+                    <div class="ssa-pagination-info">
+                        Afișate <b><?= (int) $participantsPage['from'] ?>–<?= (int) $participantsPage['to'] ?></b>
+                        din <b><?= (int) $participantsPage['total'] ?></b> · <?= (int) $perPage ?> pe pagină
+                    </div>
+                    <?php if ($participantsPage['pages'] > 1): ?>
+                        <div class="ssa-pagination-links">
+                            <?php if ($page > 1): ?>
+                                <a class="ssa-page-btn" href="<?= ssa_h(ssa_url('participants', $year).'&page='.($page - 1)) ?>" aria-label="Pagina anterioară">‹</a>
+                            <?php endif; ?>
+                            <?php if ($startPage > 1): ?>
+                                <a class="ssa-page-btn" href="<?= ssa_h(ssa_url('participants', $year).'&page=1') ?>">1</a>
+                                <?php if ($startPage > 2): ?><span class="ssa-page-ellipsis">…</span><?php endif; ?>
+                            <?php endif; ?>
+                            <?php for ($pageNumber = $startPage; $pageNumber <= $endPage; $pageNumber++): ?>
+                                <a class="ssa-page-btn <?= $pageNumber === $page ? 'active' : '' ?>" href="<?= ssa_h(ssa_url('participants', $year).'&page='.$pageNumber) ?>"><?= (int) $pageNumber ?></a>
+                            <?php endfor; ?>
+                            <?php if ($endPage < $participantsPage['pages']): ?>
+                                <?php if ($endPage < $participantsPage['pages'] - 1): ?><span class="ssa-page-ellipsis">…</span><?php endif; ?>
+                                <a class="ssa-page-btn" href="<?= ssa_h(ssa_url('participants', $year).'&page='.$participantsPage['pages']) ?>"><?= (int) $participantsPage['pages'] ?></a>
+                            <?php endif; ?>
+                            <?php if ($page < $participantsPage['pages']): ?>
+                                <a class="ssa-page-btn" href="<?= ssa_h(ssa_url('participants', $year).'&page='.($page + 1)) ?>" aria-label="Pagina următoare">›</a>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
             <?php endif; ?>
         <?php endif; ?>
     </div>
