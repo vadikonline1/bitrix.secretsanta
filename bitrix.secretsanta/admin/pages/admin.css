@@ -29,10 +29,13 @@
 .ssa-yearbar form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
 .ssa-yearbar label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:800}
 .ssa-yearbar input[type=number]{width:86px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#0f172a;background:#fff}
-.ssa-year-list{display:inline-flex;gap:5px;align-items:center;padding-left:8px;border-left:1px solid #e2e8f0}
+.ssa-year-list{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;padding-left:8px;border-left:1px solid #e2e8f0}
 .ssa-year-chip{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:#475569;text-decoration:none;font-size:11px;font-weight:800}
 .ssa-year-chip:hover{background:#e2e8f0;color:#1d4ed8}
 .ssa-year-chip.active{background:#1d4ed8;color:#fff}
+.ssa-year-nav{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#f1f5f9;color:#475569;text-decoration:none;font-size:14px;font-weight:900;line-height:1}
+.ssa-year-nav:hover{background:#e2e8f0;color:#1d4ed8}
+.ssa-year-count{font-size:10px;color:#94a3b8;font-weight:800;white-space:nowrap}
 .ssa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
 .ssa-stat{display:flex;gap:12px;align-items:flex-start;padding:16px;background:#fff;border:1px solid var(--ssa-line);border-radius:15px;box-shadow:var(--ssa-shadow)}
 .ssa-stat-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#eff6ff;color:#1d4ed8}
@@ -61,7 +64,7 @@
 .ssa-form .field{display:flex;flex-direction:column;gap:5px;min-width:180px;margin-bottom:11px}
 .ssa-form .field.grow{flex:1;min-width:280px}
 .ssa-form label{font-weight:800;color:#334155;font-size:11px;letter-spacing:.01em}
-.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form input[type=search],.ssa-form textarea,.ssa-form select{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form input[type=search],.ssa-form textarea,.ssa-form select{width:100%;height:auto;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
 .ssa-form input:focus,.ssa-form textarea:focus,.ssa-form select:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
 .ssa-form textarea{resize:vertical;line-height:1.5}
 .ssa-hint{color:#64748b;font-size:11px;line-height:1.45;margin-top:3px}
@@ -138,4 +141,4 @@
   .ssa-inline-form{flex-wrap:nowrap}
   .ssa-inline-form select{max-width:112px}
 }
-@media (max-width:480px){.ssa-diagnostics{grid-template-columns:1fr}.ssa-year-list{display:none}}
+@media (max-width:480px){.ssa-diagnostics{grid-template-columns:1fr}}

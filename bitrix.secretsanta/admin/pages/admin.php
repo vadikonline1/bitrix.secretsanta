@@ -29,7 +29,153 @@ if (! Permissions::canManageSettings()) {
 }
 
 $APPLICATION->SetTitle('Secret Santa');
-$ssaAdminCss = @file_get_contents(__DIR__.'/admin.css') ?: '';
+$ssaAdminCss = <<<'SSA_CSS'
+.ssa-wrap{
+  --ssa-bg:#f6f8fc;
+  --ssa-card:#ffffff;
+  --ssa-ink:#0f172a;
+  --ssa-muted:#64748b;
+  --ssa-line:#e2e8f0;
+  --ssa-primary:#1d4ed8;
+  --ssa-primary-dark:#1e40af;
+  --ssa-radius:16px;
+  --ssa-shadow:0 10px 30px rgba(15,23,42,.06);
+  max-width:1180px;margin:0 auto;padding:22px 0 40px;color:var(--ssa-ink);font-size:13px;line-height:1.5
+}
+.ssa-wrap *{box-sizing:border-box}
+.ssa-page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:0 0 18px}
+.ssa-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+.ssa-page-title{margin:4px 0 4px;font-size:30px;line-height:1.1;letter-spacing:-.03em;color:#0f172a}
+.ssa-page-subtitle{margin:0;color:#64748b;font-size:13px}
+.ssa-page-year{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--ssa-card);border:1px solid var(--ssa-line);border-radius:14px;box-shadow:var(--ssa-shadow)}
+.ssa-page-year span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:800}
+.ssa-page-year strong{font-size:20px;color:#0f172a}
+.ssa-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.ssa-tabs{display:inline-flex;gap:4px;padding:4px;background:#eef2f7;border:1px solid #e2e8f0;border-radius:13px}
+.ssa-tabs a{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;color:#475569;text-decoration:none;font-weight:800;font-size:12px}
+.ssa-tabs a:hover{color:#1d4ed8;background:#fff}
+.ssa-tabs a.active{background:#fff;color:#1d4ed8;box-shadow:0 4px 12px rgba(15,23,42,.09)}
+.ssa-tab-icon{display:inline-flex;width:16px;height:16px}
+.ssa-tab-icon svg{width:16px;height:16px}
+.ssa-yearbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border:1px solid var(--ssa-line);border-radius:13px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.ssa-yearbar form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.ssa-yearbar label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:800}
+.ssa-yearbar input[type=number]{width:86px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#0f172a;background:#fff}
+.ssa-year-list{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;padding-left:8px;border-left:1px solid #e2e8f0}
+.ssa-year-chip{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:#475569;text-decoration:none;font-size:11px;font-weight:800}
+.ssa-year-chip:hover{background:#e2e8f0;color:#1d4ed8}
+.ssa-year-chip.active{background:#1d4ed8;color:#fff}
+.ssa-year-nav{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#f1f5f9;color:#475569;text-decoration:none;font-size:14px;font-weight:900;line-height:1}
+.ssa-year-nav:hover{background:#e2e8f0;color:#1d4ed8}
+.ssa-year-count{font-size:10px;color:#94a3b8;font-weight:800;white-space:nowrap}
+.ssa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.ssa-stat{display:flex;gap:12px;align-items:flex-start;padding:16px;background:#fff;border:1px solid var(--ssa-line);border-radius:15px;box-shadow:var(--ssa-shadow)}
+.ssa-stat-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#eff6ff;color:#1d4ed8}
+.ssa-stat-icon svg{width:20px;height:20px}
+.ssa-stat:nth-child(2) .ssa-stat-icon{background:#ecfdf5;color:#047857}
+.ssa-stat:nth-child(3) .ssa-stat-icon{background:#f5f3ff;color:#6d28d9}
+.ssa-stat:nth-child(4) .ssa-stat-icon{background:#fff7ed;color:#c2410c}
+.ssa-stat-body{min-width:0}
+.ssa-stat .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:800}
+.ssa-stat .val{font-size:23px;line-height:1.2;font-weight:800;margin:2px 0 2px;color:#0f172a;word-break:break-word}
+.ssa-stat.good .val{color:#047857}
+.ssa-stat.bad .val{color:#b91c1c}
+.ssa-stat.good .ssa-stat-icon{background:#ecfdf5;color:#047857}
+.ssa-stat.bad .ssa-stat-icon{background:#fef2f2;color:#b91c1c}
+.ssa-muted{color:#64748b}
+.ssa-card{margin:0 0 18px;padding:22px;background:#fff;border:1px solid var(--ssa-line);border-radius:18px;box-shadow:var(--ssa-shadow)}
+.ssa-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 16px}
+.ssa-card-header h2{margin:0 0 3px;font-size:18px;line-height:1.2;color:#0f172a;letter-spacing:-.01em}
+.ssa-card-subtitle{margin:0;color:#64748b;font-size:12px;line-height:1.45}
+.ssa-card-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#475569}
+.ssa-card-icon svg{width:18px;height:18px}
+.ssa-form-section{margin:18px 0 11px;padding-top:14px;border-top:1px solid #eef2f7}
+.ssa-form-section:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.ssa-form-section h3{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;font-weight:900}
+.ssa-form .ssa-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.ssa-form .field{display:flex;flex-direction:column;gap:5px;min-width:180px;margin-bottom:11px}
+.ssa-form .field.grow{flex:1;min-width:280px}
+.ssa-form label{font-weight:800;color:#334155;font-size:11px;letter-spacing:.01em}
+.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form input[type=search],.ssa-form textarea,.ssa-form select{width:100%;height:auto;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.ssa-form input:focus,.ssa-form textarea:focus,.ssa-form select:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+.ssa-form textarea{resize:vertical;line-height:1.5}
+.ssa-hint{color:#64748b;font-size:11px;line-height:1.45;margin-top:3px}
+.ssa-form-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:14px;border-top:1px solid #eef2f7}
+.ssa-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.ssa-actions form{margin:0}
+.ssa-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1f2937;font-weight:800;font-size:12px;cursor:pointer;text-decoration:none;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.ssa-btn:hover{background:#f8fafc;border-color:#94a3b8}
+.ssa-btn.primary{background:var(--ssa-primary);border-color:var(--ssa-primary);color:#fff;box-shadow:0 8px 18px rgba(29,78,216,.18)}
+.ssa-btn.primary:hover{background:var(--ssa-primary-dark);border-color:var(--ssa-primary-dark);transform:translateY(-1px)}
+.ssa-btn.danger{background:#fff;border-color:#fca5a5;color:#b91c1c}
+.ssa-btn.danger:hover{background:#fef2f2;border-color:#f87171}
+.ssa-btn.sm{padding:5px 10px;font-size:11px;border-radius:7px}
+.ssa-alert{margin:0 0 14px;padding:12px 14px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:11px;font-size:12px;line-height:1.5}
+.ssa-add-participant{margin:0 0 18px;padding:14px;border:1px solid #dbe4f0;background:#f8fbff;border-radius:12px}
+.ssa-add-participant .ssa-row{margin-bottom:0;align-items:flex-start}
+.ssa-add-participant .field{margin-bottom:0}
+.ssa-user-picker{display:grid;gap:7px}
+.ssa-form select[size]{min-height:146px}
+.ssa-inline-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0}
+.ssa-inline-form select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff;color:#0f172a}
+.ssa-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.03em;white-space:nowrap}
+.ssa-badge.open{background:#dcfce7;color:#047857}
+.ssa-badge.upcoming{background:#e0f2fe;color:#0369a1}
+.ssa-badge.closed{background:#fef3c7;color:#92400e}
+.ssa-badge.drawn{background:#ede9fe;color:#6d28d9}
+.ssa-badge.insufficient{background:#fee2e2;color:#b91c1c}
+.ssa-badge.odd{background:#ffedd5;color:#c2410c}
+.ssa-badge.hold{background:#e0f2fe;color:#0369a1}
+.ssa-badge.cancelled{background:#e2e8f0;color:#475569}
+.ssa-table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:13px}
+.ssa-table{width:100%;border-collapse:collapse;min-width:680px}
+.ssa-table th,.ssa-table td{padding:11px 12px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:middle}
+.ssa-table th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#64748b;background:#f8fafc;font-weight:900}
+.ssa-table tbody tr:hover td{background:#fbfdff}
+.ssa-table tbody tr:last-child td{border-bottom:none}
+.ssa-person{display:flex;align-items:center;gap:10px;min-width:0}
+.ssa-avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-size:11px;font-weight:900;letter-spacing:.03em}
+.ssa-person-name{font-weight:800;color:#0f172a;line-height:1.25}
+.ssa-person-email{color:#64748b;font-size:11px;line-height:1.3;word-break:break-all}
+.ssa-pagination{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #eef2f7}
+.ssa-pagination-info{color:#64748b;font-size:12px}
+.ssa-pagination-info b{color:#0f172a}
+.ssa-pagination-links{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ssa-page-btn{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;text-decoration:none;font-size:12px;font-weight:800}
+.ssa-page-btn:hover{background:#f8fafc;border-color:#94a3b8;color:#1d4ed8}
+.ssa-page-btn.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 5px 12px rgba(29,78,216,.2)}
+.ssa-page-ellipsis{color:#94a3b8;padding:0 3px;font-weight:800}
+.ssa-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;background:#f8fafc;text-align:center}
+.ssa-empty-event{border-color:#bfdbfe;background:#eff6ff;text-align:left}
+.ssa-diagnostics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-bottom:12px;color:#334155}
+.ssa-pre{margin:8px 0 0;padding:11px 13px;background:#0f172a;color:#e2e8f0;border-radius:9px;font-size:11px;line-height:1.55;max-height:180px;overflow:auto;white-space:pre-wrap}
+@media (max-width:1000px){.ssa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .ssa-wrap{padding:16px 0 30px}
+  .ssa-page-header{align-items:flex-start}
+  .ssa-page-title{font-size:25px}
+  .ssa-nav{align-items:stretch}
+  .ssa-tabs{width:100%}
+  .ssa-tabs a{flex:1;justify-content:center}
+  .ssa-yearbar{width:100%}
+  .ssa-yearbar form{width:100%}
+  .ssa-grid{grid-template-columns:1fr}
+  .ssa-card{padding:17px}
+  .ssa-card-header{gap:10px}
+  .ssa-form .field,.ssa-form .field.grow{min-width:100%}
+  .ssa-diagnostics{grid-template-columns:1fr 1fr}
+  .ssa-pagination{align-items:flex-start}
+  .ssa-participants-table{min-width:0}
+  .ssa-participants-table th:nth-child(3),
+  .ssa-participants-table td:nth-child(3),
+  .ssa-participants-table th:nth-child(4),
+  .ssa-participants-table td:nth-child(4){display:none}
+  .ssa-inline-form{flex-wrap:nowrap}
+  .ssa-inline-form select{max-width:112px}
+}
+@media (max-width:480px){.ssa-diagnostics{grid-template-columns:1fr}}
+
+SSA_CSS;
 
 function ssa_h($value): string
 {
@@ -230,6 +376,32 @@ try {
 } catch (\Throwable $exception) {
 }
 
+$yearList = $years;
+if (! in_array($year, $yearList, true)) {
+    $yearList[] = $year;
+}
+rsort($yearList);
+$yearCount = count($yearList);
+$yearWindow = $yearList;
+$yearHasPrev = false;
+$yearHasNext = false;
+$yearPrev = null;
+$yearNext = null;
+
+if ($yearCount > 3) {
+    $currentYearIndex = array_search($year, $yearList, true);
+    if ($currentYearIndex === false) {
+        $currentYearIndex = 0;
+    }
+
+    $yearWindowStart = max(0, min($currentYearIndex - 1, $yearCount - 3));
+    $yearWindow = array_slice($yearList, $yearWindowStart, 3);
+    $yearHasPrev = $yearWindowStart > 0;
+    $yearHasNext = $yearWindowStart + 3 < $yearCount;
+    $yearPrev = $yearHasPrev ? $yearList[$yearWindowStart - 1] : null;
+    $yearNext = $yearHasNext ? $yearList[$yearWindowStart + 3] : null;
+}
+
 require_once $_SERVER['DOCUMENT_ROOT'].'/bitrix/modules/main/include/prolog_admin_after.php';
 
 if ($error !== '') {
@@ -237,12 +409,6 @@ if ($error !== '') {
 }
 if ($notice !== '') {
     CAdminMessage::ShowMessage(['MESSAGE' => $notice, 'TYPE' => 'OK']);
-}
-if (trim($ssaAdminCss) === '') {
-    CAdminMessage::ShowMessage([
-        'MESSAGE' => 'Fișierul admin.css lipsește din modul. Copiați toate fișierele, inclusiv admin/pages/admin.css, altfel formularul apare fără stiluri.',
-        'TYPE' => 'ERROR',
-    ]);
 }
 ?>
 <style><?= $ssaAdminCss ?></style>
@@ -276,11 +442,20 @@ if (trim($ssaAdminCss) === '') {
                 <label for="ssa-year">Anul:</label>
                 <input id="ssa-year" type="number" name="year" min="2000" max="2100" value="<?= (int) $year ?>">
                 <button class="ssa-btn" type="submit">Încarcă</button>
-                <?php if ($years !== []): ?>
+                <?php if ($yearCount > 0): ?>
                     <span class="ssa-year-list">
-                        <?php foreach ($years as $existingYear): ?>
+                        <?php if ($yearCount > 3 && $yearHasPrev && $yearPrev !== null): ?>
+                            <a href="<?= ssa_h(ssa_url($tab, (int) $yearPrev)) ?>" class="ssa-year-nav" aria-label="Anii anteriori">‹</a>
+                        <?php endif; ?>
+                        <?php foreach ($yearWindow as $existingYear): ?>
                             <a href="<?= ssa_h(ssa_url($tab, (int) $existingYear)) ?>" class="ssa-year-chip <?= (int) $existingYear === (int) $year ? 'active' : '' ?>"><?= (int) $existingYear ?></a>
                         <?php endforeach; ?>
+                        <?php if ($yearCount > 3 && $yearHasNext && $yearNext !== null): ?>
+                            <a href="<?= ssa_h(ssa_url($tab, (int) $yearNext)) ?>" class="ssa-year-nav" aria-label="Anii următori">›</a>
+                        <?php endif; ?>
+                        <?php if ($yearCount > 3): ?>
+                            <span class="ssa-year-count"><?= (int) $yearCount ?> ani</span>
+                        <?php endif; ?>
                     </span>
                 <?php endif; ?>
             </form>

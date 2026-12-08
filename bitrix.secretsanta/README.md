@@ -7,7 +7,7 @@ pagina publică de vot, repartizare automată în perechi și notificări pe por
 - **Class:** `bitrix_secretsanta` (`install/index.php`)
 - **Namespace:** `Bitrix\Secretsanta`
 - **Tables:** `b_bitrix_secretsanta_*`
-- **Version:** 1.2.1
+- **Version:** 1.2.2
 - **Admin:** **Servicii → Secret Santa** (doar **Setări** și **Participanți**)
 - **Public:** `/secretsanta/`
 
@@ -53,6 +53,9 @@ Meniul **Servicii → Secret Santa** are exact două pagini:
 - **Setări** — titlu, descriere, perioada de înscriere, ora limită, buget,
   ziua evenimentului și textul liber pentru notificarea zilei evenimentului.
   Aici se află și acțiunile de repartizare, diagnosticul și notificarea de test.
+  Selectorul de ani afișează câte 3 ani cu navigare stânga/dreapta când există
+  mai mult de 3 ani. CSS-ul adminului este inclus inline în pagină, deci nu
+  depinde de un fișier extern.
 - **Participanți** — voturile, cu nume, email, alegere și data actualizării,
   listați **câte 20 pe pagină**. Formularul de adăugare/modificare are căutare
   după nume sau email și filtrează utilizatorii de sistem. Administratorul poate
