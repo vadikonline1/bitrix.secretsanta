@@ -116,7 +116,7 @@ if ($event) {
     }
 }
 
-$view = [
+$result = [
     'EVENT' => $event,
     'STATE' => $state,
     'PARTICIPANT' => $participant,

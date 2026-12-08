@@ -7,7 +7,7 @@ pagina publică de vot, repartizare automată în perechi și notificări pe por
 - **Class:** `bitrix_secretsanta` (`install/index.php`)
 - **Namespace:** `Bitrix\Secretsanta`
 - **Tables:** `b_bitrix_secretsanta_*`
-- **Version:** 1.1.0
+- **Version:** 1.1.1
 - **Admin:** **Servicii → Secret Santa** (doar **Setări** și **Participanți**)
 - **Public:** `/secretsanta/`
 
@@ -208,11 +208,13 @@ bitrix.secretsanta/
 
 ```bash
 php tests/run-tests.php
+php tests/render-view-test.php
 ```
 
-Testele verifică algoritmul de repartizare: listă goală, un participant, număr
+Testele verifică algoritmul de repartizare (listă goală, un participant, număr
 impar, două perechi, absența auto-repartizării, unicitatea destinatarilor,
-perechile mutuale și randomizarea.
+perechile mutuale, randomizarea) și randarea paginii publice cu datele
+evenimentului (butoanele Particip / Nu particip).
 
 ## Securitate
 

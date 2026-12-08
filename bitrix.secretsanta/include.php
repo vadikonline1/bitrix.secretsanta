@@ -7,7 +7,7 @@ $module_id = 'bitrix.secretsanta';
 global $MODULE_ID, $MODULE_VERSION, $MODULE_VERSION_DATE, $MODULE_NAME, $MODULE_DESCRIPTION, $PARTNER_NAME, $PARTNER_URI;
 
 $MODULE_ID = 'bitrix.secretsanta';
-$MODULE_VERSION = '1.1.0';
+$MODULE_VERSION = '1.1.1';
 $MODULE_VERSION_DATE = '2026-12-08';
 $MODULE_NAME = 'Secret Santa';
 $MODULE_DESCRIPTION = 'Secret Santa: vot public, repartizare automată în perechi și notificări.';

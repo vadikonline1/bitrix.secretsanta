@@ -3,7 +3,7 @@
 use Bitrix\Secretsanta\EventService;
 use Bitrix\Secretsanta\Notifier;
 
-$result = $result ?? [];
+$result = $result ?? $view ?? [];
 $event = $result['EVENT'] ?? null;
 $state = (string) ($result['STATE'] ?? 'none');
 $participant = $result['PARTICIPANT'] ?? null;
