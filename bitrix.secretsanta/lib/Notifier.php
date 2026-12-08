@@ -12,6 +12,8 @@ use Bitrix\Main\Loader;
  */
 class Notifier
 {
+    private static ?bool $mailTemplatesReady = null;
+
     public static function notifyUser(int $userId, string $title, string $message, string $tag): bool
     {
         if ($userId <= 0) {
@@ -19,6 +21,7 @@ class Notifier
         }
 
         $delivered = false;
+        $emailDelivered = false;
 
         try {
             if (Loader::includeModule('im') && class_exists('\CIMNotify')) {
@@ -60,7 +63,74 @@ class Notifier
             self::log('pull-error', 'user='.$userId.' '.$exception->getMessage());
         }
 
-        return $delivered;
+        try {
+            $emailDelivered = self::sendEmail($userId, $title, $message);
+        } catch (\Throwable $exception) {
+            self::log('email-error', 'user='.$userId.' '.$exception->getMessage());
+        }
+
+        return $delivered || $emailDelivered;
+    }
+
+    private static function sendEmail(int $userId, string $title, string $message): bool
+    {
+        if (! Settings::emailNotificationsEnabled()) {
+            return false;
+        }
+
+        $user = self::user($userId);
+        $email = trim((string) ($user['EMAIL'] ?? ''));
+
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            self::log('email-skip', 'user='.$userId.' no valid email');
+            return false;
+        }
+
+        if (! class_exists('\CEvent')) {
+            self::log('email-skip', 'user='.$userId.' CEvent missing');
+            return false;
+        }
+
+        $siteId = (string) ($user['LID'] ?? '');
+        if ($siteId === '') {
+            $siteId = defined('SITE_ID') ? (string) SITE_ID : 's1';
+        }
+
+        $fields = [
+            'TITLE' => self::plainText($title),
+            'MESSAGE' => self::plainText($message),
+            'EMAIL_TO' => $email,
+        ];
+
+        try {
+            if (self::$mailTemplatesReady === null) {
+                self::$mailTemplatesReady = MailTemplates::isInstalled();
+            }
+            if (! self::$mailTemplatesReady) {
+                self::$mailTemplatesReady = MailTemplates::install();
+            }
+
+            $eventId = \CEvent::Send(MailTemplates::EVENT_NAME, $siteId, $fields, 'Y');
+            if (! $eventId) {
+                MailTemplates::install();
+                $eventId = \CEvent::Send(MailTemplates::EVENT_NAME, $siteId, $fields, 'Y');
+            }
+
+            self::log('email', 'user='.$userId.' event='.(is_scalar($eventId) ? (string) $eventId : '?'));
+
+            return (bool) $eventId;
+        } catch (\Throwable $exception) {
+            self::log('email-error', 'user='.$userId.' '.$exception->getMessage());
+            return false;
+        }
+    }
+
+    private static function plainText(string $message): string
+    {
+        $message = preg_replace('/\[URL=([^\]]+)\](.*?)\[\/URL\]/is', '$2: $1', $message) ?? $message;
+        $message = preg_replace('/\[\/?[A-Z]+\]/i', '', $message) ?? $message;
+
+        return trim(strip_tags($message));
     }
 
     /**

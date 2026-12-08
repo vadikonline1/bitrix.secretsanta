@@ -7,7 +7,7 @@ pagina publică de vot, repartizare automată în perechi și notificări pe por
 - **Class:** `bitrix_secretsanta` (`install/index.php`)
 - **Namespace:** `Bitrix\Secretsanta`
 - **Tables:** `b_bitrix_secretsanta_*`
-- **Version:** 1.2.3
+- **Version:** 1.3.0
 - **Admin:** **Servicii → Secret Santa** (doar **Setări** și **Participanți**)
 - **Public:** `/secretsanta/`
 
@@ -91,6 +91,7 @@ Setările globale de notificări rămân în **Setări → Module → Secret San
 - **AUTO_DRAW** — repartizare automată în ziua următoare după înscriere
   (implicit `Y`).
 - **NOTIFY_IM** — notificări prin modulul `im` + Pull (implicit `Y`).
+- **NOTIFY_EMAIL** — trimite și email către utilizator (implicit `Y`).
 
 ## Repartizare
 
@@ -120,6 +121,11 @@ administratorii primesc notificare, iar adminul poate corecta voturile din
 
 - Se folosește `CIMNotify::Add` (notificări portal + push mobil) și
   `CPullStack::AddByUser` pentru actualizare live.
+- Se trimite și un **email** către utilizator, folosind șablonul
+  `SECRETSANTA_NOTIFY`. Emailul este în format text și este derivat din
+  mesajul portalului (BBCode-ul este convertit în text simplu).
+- Șablonul de email este instalat automat. Dacă lipsește, modulul îl creează la
+  prima trimitere. Emailul poate fi dezactivat din **NOTIFY_EMAIL**.
 - Notificarea de repartizare conține: numele persoanei, funcția (dacă există),
   bugetul recomandat, descrierea evenimentului, ziua evenimentului și linkul
   către `/secretsanta/?year=YYYY`.
@@ -157,6 +163,7 @@ Rulează la fiecare **15 minute** și:
    - scrie stub-ul de admin `/bitrix/admin/bitrix_secretsanta_admin.php`;
    - scrie pagina publică `/secretsanta/index.php`;
    - înregistrează opțiunile implicite și agentul;
+   - creează șablonul de email `SECRETSANTA_NOTIFY` pentru site-urile active;
    - creează evenimentul anului curent cu perioada 01.12 – 31.12.
 3. Adăugați linkul `/secretsanta/` în meniul public.
 4. Deschideți **Servicii → Secret Santa → Setări** și completați detaliile.
@@ -192,6 +199,7 @@ bitrix.secretsanta/
 │   ├── Draw.php
 │   ├── EventService.php
 │   ├── EventTable.php
+│   ├── MailTemplates.php
 │   ├── Notifier.php
 │   ├── ParticipantTable.php
 │   ├── Permissions.php
@@ -202,6 +210,10 @@ bitrix.secretsanta/
 │   ├── _view.php
 │   └── style.css
 └── tests/
+    ├── mail-templates-test.php
+    ├── notifier-test.php
+    ├── pagination-test.php
+    ├── render-view-test.php
     └── run-tests.php
 ```
 
@@ -209,7 +221,8 @@ bitrix.secretsanta/
 
 - Bitrix24 On-Prem (modulul `main`, `im`, opțional `pull`);
 - PHP 8.1+;
-- MySQL/MariaDB.
+- MySQL/MariaDB;
+- mail configurat corect în Bitrix pentru notificările pe email.
 
 ## Teste
 
@@ -217,12 +230,15 @@ bitrix.secretsanta/
 php tests/run-tests.php
 php tests/render-view-test.php
 php tests/pagination-test.php
+php tests/notifier-test.php
+php tests/mail-templates-test.php
 ```
 
 Testele verifică algoritmul de repartizare (listă goală, un participant, număr
 impar, două perechi, absența auto-repartizării, unicitatea destinatarilor,
-perechile mutuale, randomizarea) și randarea paginii publice cu datele
-evenimentului (butoanele Particip / Nu particip).
+perechile mutuale, randomizarea), randarea paginii publice cu datele
+evenimentului (butoanele Particip / Nu particip), paginarea, instalarea
+șabloanelor de email și conversia mesajelor BBCode în text simplu pentru email.
 
 ## Securitate
 

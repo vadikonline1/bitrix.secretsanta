@@ -47,6 +47,11 @@ class Settings
         return self::get('NOTIFY_IM', 'Y') !== 'N';
     }
 
+    public static function emailNotificationsEnabled(): bool
+    {
+        return self::get('NOTIFY_EMAIL', 'Y') !== 'N';
+    }
+
     public static function eventNotifyTime(): string
     {
         $value = self::get('EVENT_NOTIFY_TIME', '09:00');

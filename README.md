@@ -18,7 +18,7 @@ same format as [`bitrix.timeclock`](https://github.com/vadikonline1/bitrix.timec
   administrator can correct votes.
 - The day after registration ends, the module randomly splits participants into
   pairs and each pair exchanges gifts. The number of participants must be even.
-- Portal notifications with the assigned person and event details.
+- Portal notifications plus an email copy with the assigned person and event details.
 - Event-day notification with the free-text date/time/location instructions.
 - Admin has exactly two pages: **Setări** and **Participanți**.
 - Public page shows the assignment only to the authenticated participant.

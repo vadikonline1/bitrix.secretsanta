@@ -30,6 +30,7 @@ class bitrix_secretsanta extends CModule
         $this->InstallFiles();
         $this->InstallUserGroup();
         $this->InstallDefaultOptions();
+        $this->InstallMailTemplates();
         $this->InstallAgents();
 
         ModuleManager::registerModule($this->MODULE_ID);
@@ -50,6 +51,7 @@ class bitrix_secretsanta extends CModule
         global $APPLICATION;
 
         $this->UnInstallAgents();
+        $this->UnInstallMailTemplates();
         $this->UnInstallDB();
         $this->UnInstallFiles();
 
@@ -203,12 +205,39 @@ class bitrix_secretsanta extends CModule
             'EVENT_NOTIFY_TIME' => '09:00',
             'AUTO_DRAW' => 'Y',
             'NOTIFY_IM' => 'Y',
+            'NOTIFY_EMAIL' => 'Y',
         ];
 
         foreach ($defaults as $key => $value) {
             if (Option::get($this->MODULE_ID, $key, '') === '') {
                 Option::set($this->MODULE_ID, $key, $value);
             }
+        }
+
+        return true;
+    }
+
+    public function InstallMailTemplates(): bool
+    {
+        if (! class_exists('Bitrix\Secretsanta\MailTemplates')) {
+            @require_once __DIR__.'/../lib/MailTemplates.php';
+        }
+
+        if (class_exists('Bitrix\Secretsanta\MailTemplates')) {
+            \Bitrix\Secretsanta\MailTemplates::install();
+        }
+
+        return true;
+    }
+
+    public function UnInstallMailTemplates(): bool
+    {
+        if (! class_exists('Bitrix\Secretsanta\MailTemplates')) {
+            @require_once __DIR__.'/../lib/MailTemplates.php';
+        }
+
+        if (class_exists('Bitrix\Secretsanta\MailTemplates')) {
+            \Bitrix\Secretsanta\MailTemplates::uninstall();
         }
 
         return true;

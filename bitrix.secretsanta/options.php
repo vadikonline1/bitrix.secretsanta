@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
         'EVENT_NOTIFY_TIME' => $notifyTime,
         'AUTO_DRAW' => ! empty($_POST['AUTO_DRAW']) ? 'Y' : 'N',
         'NOTIFY_IM' => ! empty($_POST['NOTIFY_IM']) ? 'Y' : 'N',
+        'NOTIFY_EMAIL' => ! empty($_POST['NOTIFY_EMAIL']) ? 'Y' : 'N',
     ]);
 
     $saved = true;
@@ -80,6 +81,19 @@ if ($saved) {
         </td>
     </tr>
     <tr>
+        <td>Notificări email:</td>
+        <td>
+            <label>
+                <input type="checkbox" name="NOTIFY_EMAIL" value="1" <?= Settings::emailNotificationsEnabled() ? 'checked' : '' ?>>
+                Trimite și email către utilizator
+            </label>
+            <div class="adm-info-message" style="margin-top:6px;">
+                Se folosește șablonul de mail <b>SECRETSANTA_NOTIFY</b>. Dacă șablonul lipsește,
+                modulul îl creează automat la prima trimitere.
+            </div>
+        </td>
+    </tr>
+    <tr>
         <td>Pagina publică:</td>
         <td>
             <a href="/secretsanta/" target="_blank">/secretsanta/</a>
@@ -95,7 +109,7 @@ if ($saved) {
                 Servicii → Secret Santa
             </a>
             <div class="adm-info-message" style="margin-top:6px;">
-                Evenimentul, participanții și extragerile se administrează din pagina dedicată.
+                Evenimentul, participanții și repartizarea se administrează din pagina dedicată.
             </div>
         </td>
     </tr>

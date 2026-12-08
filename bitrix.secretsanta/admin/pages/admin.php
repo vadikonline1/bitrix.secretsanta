@@ -3,6 +3,7 @@
 use Bitrix\Main\Application;
 use Bitrix\Main\Loader;
 use Bitrix\Secretsanta\EventService;
+use Bitrix\Secretsanta\MailTemplates;
 use Bitrix\Secretsanta\Notifier;
 use Bitrix\Secretsanta\Permissions;
 use Bitrix\Secretsanta\Schema;
@@ -664,7 +665,9 @@ if ($notice !== '') {
             <div class="ssa-diagnostics">
                 <div>im: <b><?= Loader::includeModule('im') ? 'da' : 'nu' ?></b></div>
                 <div>pull: <b><?= Loader::includeModule('pull') ? 'da' : 'nu' ?></b></div>
-                <div>notificări: <b><?= Settings::notificationsEnabled() ? 'activate' : 'dezactivate' ?></b></div>
+                <div>notificări portal: <b><?= Settings::notificationsEnabled() ? 'activate' : 'dezactivate' ?></b></div>
+                <div>notificări email: <b><?= Settings::emailNotificationsEnabled() ? 'activate' : 'dezactivate' ?></b></div>
+                <div>șablon email: <b><?= MailTemplates::isInstalled() ? 'instalat' : 'lipsește' ?></b></div>
                 <div>repartizare automată: <b><?= Settings::autoDraw() ? 'da' : 'nu' ?></b></div>
                 <div>agent: <b>la fiecare 15 minute</b></div>
                 <div>notificări de repartizare: <b><?= (int) $counts['notified'] ?>/<?= (int) $counts['assigned'] ?></b></div>
