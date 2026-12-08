@@ -7,7 +7,7 @@ pagina publică de vot, repartizare automată în perechi și notificări pe por
 - **Class:** `bitrix_secretsanta` (`install/index.php`)
 - **Namespace:** `Bitrix\Secretsanta`
 - **Tables:** `b_bitrix_secretsanta_*`
-- **Version:** 1.1.1
+- **Version:** 1.1.2
 - **Admin:** **Servicii → Secret Santa** (doar **Setări** și **Participanți**)
 - **Public:** `/secretsanta/`
 
@@ -66,6 +66,9 @@ Setările globale de notificări rămân în **Setări → Module → Secret San
 - **Finalizează repartizarea acum** — repartizează imediat, chiar dacă nu a
   sosit ziua următoare (util pentru teste sau recuperare). Necesită număr par de
   participanți.
+- **Redeschide votarea** — dacă evenimentul a fost marcat `insufficient`,
+  `odd` sau `hold` și perioada de înscriere este curentă, readuce statusul la
+  `open`, astfel încât utilizatorii să poată vota din nou.
 - **Șterge repartizarea (pentru corecturi)** — șterge perechile, resetează
   notificările de eveniment și pune evenimentul în starea `hold`. Adminul poate
   corecta voturile în **Participanți**, apoi poate finaliza din nou repartizarea.

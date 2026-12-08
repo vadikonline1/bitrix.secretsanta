@@ -120,6 +120,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! empty($_POST['ss_action'])) {
                 ssa_redirect('event', $year, $result['ok'] ? 'ok' : 'error', $result['message']);
                 break;
 
+            case 'reopen_voting':
+                $eventId = (int) ($_POST['EVENT_ID'] ?? 0);
+                $result = EventService::reopenVoting($eventId);
+                ssa_redirect('event', $year, $result['ok'] ? 'ok' : 'error', $result['message']);
+                break;
+
             case 'set_participant':
                 $eventId = (int) ($_POST['EVENT_ID'] ?? 0);
                 $participantUserId = (int) ($_POST['USER_ID'] ?? 0);
@@ -322,7 +328,22 @@ if ($notice !== '') {
     <?php if ($event): ?>
         <div class="ssa-card">
             <h2>Repartizare</h2>
+            <?php if (in_array((string) $event['STATUS'], [EventService::STATUS_INSUFFICIENT, EventService::STATUS_ODD, EventService::STATUS_HOLD], true)): ?>
+                <div class="ssa-alert">
+                    Evenimentul nu este în stare de vot. Dacă ați setat o perioadă de înscriere curentă,
+                    apăsați <b>Redeschide votarea</b> pentru ca utilizatorii să poată alege din nou.
+                </div>
+            <?php endif; ?>
             <div class="ssa-actions">
+                <?php if (in_array((string) $event['STATUS'], [EventService::STATUS_INSUFFICIENT, EventService::STATUS_ODD, EventService::STATUS_HOLD], true)): ?>
+                    <form method="post" onsubmit="return confirm('Redeschizi votarea? Statusul evenimentului devine Înscriere deschisă.');">
+                        <?= bitrix_sessid_post() ?>
+                        <input type="hidden" name="ss_action" value="reopen_voting">
+                        <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
+                        <button class="ssa-btn primary" type="submit">Redeschide votarea</button>
+                    </form>
+                <?php endif; ?>
+
                 <form method="post" onsubmit="return confirm('Finalizezi repartizarea acum? Numărul participanților trebuie să fie par. Dacă există deja o repartizare, aceasta va fi înlocuită și notificările vor fi retrimise.');">
                     <?= bitrix_sessid_post() ?>
                     <input type="hidden" name="ss_action" value="finalize">

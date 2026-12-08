@@ -632,6 +632,42 @@ class EventService
     }
 
     /**
+     * Puts the event back into the public voting state. Used when an earlier
+     * agent run marked the event insufficient/odd, or after a hold, and the
+     * admin has set a current registration period.
+     *
+     * @return array{ok:bool,message:string}
+     */
+    public static function reopenVoting(int $eventId): array
+    {
+        $event = self::get($eventId);
+        if (! $event) {
+            return ['ok' => false, 'message' => 'Evenimentul nu a fost găsit.'];
+        }
+        if ((string) $event['STATUS'] === self::STATUS_DRAWN) {
+            return [
+                'ok' => false,
+                'message' => 'Repartizarea este deja făcută. Ștergeți repartizarea din Setări înainte de a redeschide votarea.',
+            ];
+        }
+
+        self::clearAllocations($eventId);
+
+        $connection = Application::getConnection();
+        $connection->queryExecute(
+            "UPDATE b_bitrix_secretsanta_event SET STATUS = '".self::STATUS_OPEN."', DRAWN_AT = NULL, UPDATED_AT = '"
+            .$connection->getSqlHelper()->forSql(date('Y-m-d H:i:s'))."' WHERE ID = ".$eventId
+        );
+
+        Notifier::log('reopen-voting', 'event='.$eventId);
+
+        return [
+            'ok' => true,
+            'message' => 'Votarea a fost redeschisă. Utilizatorii pot alege Particip / Nu particip dacă perioada de înscriere este curentă.',
+        ];
+    }
+
+    /**
      * Sends the "who is your secret gift receiver" notification to every
      * participant that has not received it yet.
      */
