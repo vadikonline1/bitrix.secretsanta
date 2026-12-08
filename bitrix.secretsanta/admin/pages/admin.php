@@ -238,6 +238,12 @@ if ($error !== '') {
 if ($notice !== '') {
     CAdminMessage::ShowMessage(['MESSAGE' => $notice, 'TYPE' => 'OK']);
 }
+if (trim($ssaAdminCss) === '') {
+    CAdminMessage::ShowMessage([
+        'MESSAGE' => 'Fișierul admin.css lipsește din modul. Copiați toate fișierele, inclusiv admin/pages/admin.css, altfel formularul apare fără stiluri.',
+        'TYPE' => 'ERROR',
+    ]);
+}
 ?>
 <style><?= $ssaAdminCss ?></style>
 <div class="ssa-wrap">
@@ -337,6 +343,7 @@ if ($notice !== '') {
             <input type="hidden" name="ss_action" value="save_event">
             <input type="hidden" name="EVENT_ID" value="<?= $event ? (int) $event['ID'] : 0 ?>">
 
+            <div class="ssa-form-section"><h3>Informații generale</h3></div>
             <div class="ssa-row">
                 <div class="field">
                     <label>Anul</label>
@@ -352,11 +359,13 @@ if ($notice !== '') {
                 </div>
             </div>
 
+            <div class="ssa-form-section"><h3>Descriere</h3></div>
             <div class="field">
                 <label>Descrierea evenimentului</label>
                 <textarea name="DESCRIPTION" rows="4" placeholder="Textul afișat pe pagina publică și în notificarea de repartizare."><?= ssa_h($event['DESCRIPTION'] ?? $defaults['DESCRIPTION']) ?></textarea>
             </div>
 
+            <div class="ssa-form-section"><h3>Perioada de înscriere</h3></div>
             <div class="ssa-row">
                 <div class="field">
                     <label>Începutul înscrierii</label>
@@ -372,6 +381,7 @@ if ($notice !== '') {
                 </div>
             </div>
 
+            <div class="ssa-form-section"><h3>Ziua evenimentului</h3></div>
             <div class="ssa-row">
                 <div class="field">
                     <label>Ziua evenimentului (opțional)</label>
@@ -534,33 +544,51 @@ if ($notice !== '') {
                 <?php
                 $allUsers = [];
                 try {
-                    $allUsers = Application::getConnection()->query(
-                        "SELECT ID, NAME, LAST_NAME, EMAIL, LOGIN FROM b_user WHERE ACTIVE = 'Y' ORDER BY LAST_NAME ASC, NAME ASC LIMIT 1000"
+                    $userRows = Application::getConnection()->query(
+                        "SELECT ID, NAME, LAST_NAME, EMAIL, LOGIN, EXTERNAL_AUTH_ID FROM b_user WHERE ACTIVE = 'Y' ORDER BY LAST_NAME ASC, NAME ASC LIMIT 1000"
                     )->fetchAll() ?: [];
+
+                    foreach ($userRows as $portalUserRow) {
+                        $login = strtolower((string) ($portalUserRow['LOGIN'] ?? ''));
+                        $externalAuth = strtolower((string) ($portalUserRow['EXTERNAL_AUTH_ID'] ?? ''));
+
+                        if (str_starts_with($login, 'imopenlines_wgt_')) {
+                            continue;
+                        }
+                        if (in_array($externalAuth, ['bot', 'imconnector', 'replica', 'shop', 'controller', 'smtp'], true)) {
+                            continue;
+                        }
+
+                        $allUsers[] = $portalUserRow;
+                    }
                 } catch (\Throwable $exception) {
                     $allUsers = [];
                 }
                 ?>
                 <?php if ($allUsers !== []): ?>
-                    <form method="post" class="ssa-add-participant">
+                    <form method="post" class="ssa-form ssa-add-participant">
                         <?= bitrix_sessid_post() ?>
                         <input type="hidden" name="ss_action" value="set_participant">
                         <input type="hidden" name="EVENT_ID" value="<?= (int) $event['ID'] ?>">
                         <div class="ssa-row">
                             <div class="field grow">
-                                <label>Adaugă sau modifică un utilizator</label>
-                                <select name="USER_ID" required>
-                                    <option value="">Alege utilizatorul...</option>
-                                    <?php foreach ($allUsers as $portalUser): ?>
-                                        <?php
-                                        $portalName = trim((string) ($portalUser['LAST_NAME'] ?? '').' '.(string) ($portalUser['NAME'] ?? ''));
-                                        if ($portalName === '') {
-                                            $portalName = (string) ($portalUser['LOGIN'] ?? ('#'.(int) $portalUser['ID']));
-                                        }
-                                        ?>
-                                        <option value="<?= (int) $portalUser['ID'] ?>"><?= ssa_h($portalName) ?><?= ! empty($portalUser['EMAIL']) ? ' — '.ssa_h((string) $portalUser['EMAIL']) : '' ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <label for="ssa-user-search">Adaugă sau modifică un utilizator</label>
+                                <div class="ssa-user-picker">
+                                    <input type="search" id="ssa-user-search" class="ssa-user-search" placeholder="Caută după nume sau email..." autocomplete="off">
+                                    <select name="USER_ID" id="ssa-user-select" required size="6">
+                                        <option value="">Alege utilizatorul...</option>
+                                        <?php foreach ($allUsers as $portalUser): ?>
+                                            <?php
+                                            $portalName = trim((string) ($portalUser['LAST_NAME'] ?? '').' '.(string) ($portalUser['NAME'] ?? ''));
+                                            if ($portalName === '') {
+                                                $portalName = (string) ($portalUser['LOGIN'] ?? ('#'.(int) $portalUser['ID']));
+                                            }
+                                            ?>
+                                            <option value="<?= (int) $portalUser['ID'] ?>"><?= ssa_h($portalName) ?><?= ! empty($portalUser['EMAIL']) ? ' — '.ssa_h((string) $portalUser['EMAIL']) : '' ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="ssa-hint">Tastați în câmpul de căutare pentru a filtra lista.</div>
                             </div>
                             <div class="field">
                                 <label>Vot</label>
@@ -574,6 +602,26 @@ if ($notice !== '') {
                             </div>
                         </div>
                     </form>
+                    <script>
+                    (function () {
+                        var search = document.getElementById('ssa-user-search');
+                        var select = document.getElementById('ssa-user-select');
+                        if (!search || !select) { return; }
+                        var options = Array.prototype.slice.call(select.options);
+                        search.addEventListener('input', function () {
+                            var query = search.value.toLowerCase().trim();
+                            var firstMatch = null;
+                            options.forEach(function (option) {
+                                if (!option.value) { return; }
+                                var matches = option.text.toLowerCase().indexOf(query) !== -1;
+                                option.hidden = !matches;
+                                option.disabled = !matches;
+                                if (matches && !firstMatch) { firstMatch = option; }
+                            });
+                            select.value = firstMatch ? firstMatch.value : '';
+                        });
+                    })();
+                    </script>
                 <?php endif; ?>
             <?php endif; ?>
 

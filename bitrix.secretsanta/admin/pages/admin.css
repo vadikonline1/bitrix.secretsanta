@@ -54,11 +54,14 @@
 .ssa-card-subtitle{margin:0;color:#64748b;font-size:12px;line-height:1.45}
 .ssa-card-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#475569}
 .ssa-card-icon svg{width:18px;height:18px}
+.ssa-form-section{margin:18px 0 11px;padding-top:14px;border-top:1px solid #eef2f7}
+.ssa-form-section:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.ssa-form-section h3{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;font-weight:900}
 .ssa-form .ssa-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 .ssa-form .field{display:flex;flex-direction:column;gap:5px;min-width:180px;margin-bottom:11px}
 .ssa-form .field.grow{flex:1;min-width:280px}
 .ssa-form label{font-weight:800;color:#334155;font-size:11px;letter-spacing:.01em}
-.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form textarea,.ssa-form select{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.ssa-form input[type=text],.ssa-form input[type=number],.ssa-form input[type=date],.ssa-form input[type=time],.ssa-form input[type=search],.ssa-form textarea,.ssa-form select{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#0f172a;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
 .ssa-form input:focus,.ssa-form textarea:focus,.ssa-form select:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
 .ssa-form textarea{resize:vertical;line-height:1.5}
 .ssa-hint{color:#64748b;font-size:11px;line-height:1.45;margin-top:3px}
@@ -74,7 +77,10 @@
 .ssa-btn.sm{padding:5px 10px;font-size:11px;border-radius:7px}
 .ssa-alert{margin:0 0 14px;padding:12px 14px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:11px;font-size:12px;line-height:1.5}
 .ssa-add-participant{margin:0 0 18px;padding:14px;border:1px solid #dbe4f0;background:#f8fbff;border-radius:12px}
-.ssa-add-participant .ssa-row{margin-bottom:0;align-items:flex-end}
+.ssa-add-participant .ssa-row{margin-bottom:0;align-items:flex-start}
+.ssa-add-participant .field{margin-bottom:0}
+.ssa-user-picker{display:grid;gap:7px}
+.ssa-form select[size]{min-height:146px}
 .ssa-inline-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0}
 .ssa-inline-form select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff;color:#0f172a}
 .ssa-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.03em;white-space:nowrap}
